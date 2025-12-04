@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width,initial-scale=1" />
+	<title>Agregar Producto al Pedido</title>
+
+	<!-- Bootstrap 5 + Icons -->
+	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+	<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+	<style>
+		:root {
+			--brand: #00a884;
+			/* verde/teal principal */
+			--brand-2: #e6f7f2;
+			/* verde muy claro */
+			--ink: #1f2937;
+			/* texto principal */
+			--muted: #6b7280;
+			/* texto secundario */
+			--card: #ffffff;
+			--line: #e5e7eb;
+		}
+
+		body {
+			background: linear-gradient(135deg, #f6fffd 0%, #f5f7fb 100%);
+			color: var(--ink);
+		}
+
+		.page {
+			max-width: 960px;
+			margin: 40px auto;
+			padding: 0 16px;
+		}
+
+		/* Shell con banda izquierda */
+		.form-shell {
+			display: grid;
+			grid-template-columns: 280px 1fr;
+			gap: 0;
+			border-radius: 20px;
+			overflow: hidden;
+			box-shadow: 0 12px 40px rgba(0, 0, 0, .06);
+		}
+
+		.shell-aside {
+			background: linear-gradient(180deg, var(--brand) 0%, #0f9b8e 100%);
+			color: #fff;
+			padding: 28px 22px;
+		}
+
+		.shell-main {
+			background: var(--card);
+			padding: 28px;
+		}
+
+		.step-pill {
+			display: inline-flex;
+			align-items: center;
+			gap: .5rem;
+			background: rgba(255, 255, 255, .18);
+			border: 1px solid rgba(255, 255, 255, .35);
+			padding: .35rem .75rem;
+			border-radius: 999px;
+			font-weight: 600;
+		}
+
+		.aside-kv dt {
+			font-size: .85rem;
+			opacity: .8;
+		}
+
+		.aside-kv dd {
+			font-weight: 700;
+			margin-bottom: .5rem;
+		}
+
+		.section {
+			border: 1px solid var(--line);
+			border-radius: 16px;
+			overflow: hidden;
+		}
+
+		.section-head {
+			background: var(--brand-2);
+			padding: 14px 18px;
+			border-bottom: 1px solid var(--line);
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+		}
+
+		.section-body {
+			padding: 18px;
+		}
+
+		.form-label {
+			font-weight: 700;
+			color: #374151;
+		}
+
+		.help {
+			color: var(--muted);
+			font-size: .875rem;
+		}
+
+		.btn-brand {
+			background: var(--brand);
+			border-color: var(--brand);
+		}
+
+		.btn-brand:hover {
+			background: #078d76;
+			border-color: #078d76;
+		}
+
+		.btn-outline-ink {
+			border-color: #d1d5db;
+			color: var(--ink);
+		}
+
+		.btn-outline-ink:hover {
+			background: #f3f4f6;
+			color: var(--ink);
+		}
+
+		@media (max-width: 992px) {
+			.form-shell {
+				grid-template-columns: 1fr;
+			}
+		}
+	</style>
+</head>
+
+<body>
+	<div class="page">
+		<!-- Encabezado general -->
+		<header class="mb-4">
+			<h1 class="h3 fw-bold mb-1">Agregar producto</h1>
+			<div class="text-muted">
+				Pedido #<span th:text="${pedido.idPedido}">1</span>
+			</div>
+		</header>
+
+		<!-- Contenedor con banda lateral -->
+		<div class="form-shell">
+			<!-- Aside -->
+			<aside class="shell-aside">
+				<div class="d-flex flex-column gap-3">
+					<span class="step-pill">
+						<i class="bi bi-bag-plus"></i> Paso 1: Selección
+					</span>
+					<div>
+						<h2 class="h5 fw-bold mb-1">Agregar Producto al Pedido</h2>
+						<p class="mb-0" style="opacity:.9">
+							Elige el producto y define la cantidad a agregar.
+						</p>
+					</div>
+
+					<dl class="aside-kv mt-2">
+						<dt>Pedido</dt>
+						<dd>#<span th:text="${pedido.idPedido}">1</span></dd>
+
+						<dt>Fecha</dt>
+						<dd>
+							<span th:text="${#temporals.format(pedido.fecha, 'dd MMM yyyy HH:mm')}">01 Oct 2025
+								14:30</span>
+						</dd>
+					</dl>
+
+					<div class="mt-1 small" style="opacity:.9">
+						<i class="bi bi-info-circle me-1"></i>
+						Puedes volver al detalle del pedido en cualquier momento.
+					</div>
+				</div>
+			</aside>
+
+			<!-- Main -->
+			<main class="shell-main">
+				<section class="section">
+					<div class="section-head">
+						<div class="fw-semibold">
+							Completa el formulario
+						</div>
+						<a th:href="@{/pedido/{id}(id=${pedido.idPedido})}" class="btn btn-sm btn-outline-light">
+							<i class="bi bi-arrow-left me-1"></i> Volver al pedido
+						</a>
+					</div>
+
+					<div class="section-body">
+						<form th:action="@{/pedido/{idPedido}/detalle/guardar(idPedido=${pedido.idPedido})}"
+							method="post" th:object="${nuevoDetalle}">
+							<!-- Producto -->
+							<div class="mb-3">
+								<label for="idProducto" class="form-label">Producto</label>
+								<select class="form-select form-select-lg" id="idProducto" th:field="*{idProducto}"
+									required>
+									<option value="">Seleccione un producto</option>
+									<option th:each="prod : ${productos}" th:value="${prod.id}"
+										th:text="${prod.nombre}">Producto</option>
+								</select>
+								<div class="help mt-1">
+									<i class="bi bi-search me-1"></i>Si tu lista es larga, empieza a escribir el nombre.
+								</div>
+							</div>
+
+							<!-- Cantidad -->
+							<div class="mb-4">
+								<label for="cantidad" class="form-label">Cantidad</label>
+								<div class="input-group input-group-lg">
+									<span class="input-group-text">
+										<i class="bi bi-plus-slash-minus"></i>
+									</span>
+									<input type="number" class="form-control" id="cantidad" th:field="*{cantidad}"
+										min="1" step="1" required>
+								</div>
+								<div class="help mt-1">
+									Mínimo 1 unidad.
+								</div>
+							</div>
+
+							<!-- Acciones -->
+							<div class="d-grid gap-2">
+								<button type="submit" class="btn btn-brand btn-lg fw-semibold">
+									<i class="bi bi-plus-circle me-2"></i>Agregar producto
+								</button>
+
+								<a th:href="@{/pedido/{id}(id=${pedido.idPedido})}"
+									class="btn btn-outline-ink btn-lg fw-semibold">
+									<i class="bi bi-arrow-left me-2"></i>Volver al pedido
+								</a>
+							</div>
+						</form>
+					</div>
+				</section>
+			</main>
+		</div>
+	</div>
+
+	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

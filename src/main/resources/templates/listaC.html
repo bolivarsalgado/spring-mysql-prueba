@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>Lista de Clientes</title>
+</head>
+<body>
+
+	<h1>Lista de Clientes</h1>
+	<ul>
+		<li th:each="cliente : ${clientes}" th:text="${cliente}"></li>
+	</ul>
+
+</body>
+</html>

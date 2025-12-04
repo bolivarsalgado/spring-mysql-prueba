@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+
+<head th:replace="~{fragments/_layout :: head('Lista de Mesas — Proyecto')}"></head>
+
+<body>
+
+  <!-- HEADER -->
+  <header th:replace="~{fragments/_layout :: header('mesas')}"></header>
+
+  <!-- Estilos propios para Mesas (paleta naranja) -->
+  <style>
+    :root {
+      --mesa-brand-a: #ff6b35;   /* naranja intenso */
+      --mesa-brand-b: #ff9f43;   /* naranja suave */
+      --mesa-paper: #fff7ec;
+      --mesa-card: #ffffff;
+      --mesa-line: #f1d0b5;
+      --mesa-ink: #2b2622;
+      --mesa-muted: #6b7280;
+    }
+
+    body {
+      background: var(--mesa-paper);
+      color: var(--mesa-ink);
+    }
+
+    .mesas-wrap {
+      max-width: 1100px;
+      margin: 28px auto 56px;
+      padding: 0 16px;
+    }
+
+    /* Hero superior */
+    .mesas-hero {
+      background: linear-gradient(120deg, var(--mesa-brand-a), var(--mesa-brand-b));
+      color: #fff;
+      border-radius: 18px;
+      padding: 18px 20px 22px;
+      box-shadow: 0 10px 32px rgba(200, 120, 40, .28);
+      margin-bottom: 20px;
+    }
+
+    .mesas-hero-title {
+      font-weight: 800;
+      letter-spacing: .2px;
+      margin: 0;
+    }
+
+    .mesas-hero-sub {
+      margin: 4px 0 0;
+      font-size: .95rem;
+      opacity: .95;
+    }
+
+    .mesas-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: .45rem;
+      background: rgba(255, 255, 255, .16);
+      border-radius: 999px;
+      padding: .3rem .65rem;
+      font-size: .8rem;
+      border: 1px solid rgba(255, 255, 255, .35);
+      font-weight: 600;
+    }
+
+    /* Card principal */
+    .mesas-card {
+      background: var(--mesa-card);
+      border-radius: 16px;
+      border: 1px solid var(--mesa-line);
+      box-shadow: 0 8px 28px rgba(16, 24, 40, .06);
+      overflow: hidden;
+    }
+
+    .mesas-card-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--mesa-line);
+      background: #fff1e3;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .mesas-card-header h2 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #8a4b1f;
+    }
+
+    .mesas-card-body {
+      padding: 16px 18px 18px;
+    }
+
+    /* Barra de búsqueda y botón */
+    .mesas-actions form input[type="text"] {
+      min-width: 220px;
+    }
+
+    .btn-mesa-primary {
+      background: linear-gradient(120deg, var(--mesa-brand-a), var(--mesa-brand-b));
+      border: none;
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .btn-mesa-primary:hover {
+      filter: brightness(.96);
+      color: #fff;
+    }
+
+    .btn-mesa-success {
+      background: #28a745;
+      border-color: #28a745;
+      font-weight: 600;
+    }
+
+    .btn-mesa-success:hover {
+      background: #218838;
+      border-color: #218838;
+    }
+
+    .btn-mesa-warning {
+      background: #ffc107;
+      border-color: #ffc107;
+      color: #4a3b02;
+    }
+
+    .btn-mesa-warning:hover {
+      background: #e0a800;
+      border-color: #d39e00;
+      color: #2b2201;
+    }
+
+    .btn-mesa-danger {
+      font-weight: 600;
+    }
+
+    /* Tabla */
+    .mesas-table thead th {
+      background: #fff6ee;
+      border-bottom: 1px solid var(--mesa-line);
+      font-size: .8rem;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      color: #7b4e33;
+    }
+
+    .mesas-table tbody tr:hover {
+      background: #fff9f3;
+    }
+
+    .mesas-table td,
+    .mesas-table th {
+      vertical-align: middle;
+    }
+
+    @media (max-width: 768px) {
+      .mesas-card-header {
+        align-items: flex-start;
+      }
+    }
+  </style>
+
+  <main class="mesas-wrap">
+
+    <!-- HERO -->
+    <section class="mesas-hero">
+      <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+        <div>
+          <span class="mesas-pill mb-1">
+            <i class="bi bi-grid-3x3-gap-fill"></i>
+            Mesas del restaurante
+          </span>
+          <h1 class="mesas-hero-title">Gestión de Mesas</h1>
+          <p class="mesas-hero-sub">
+            Administra las mesas, su ubicación y capacidad para una mejor organización del servicio.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- CARD PRINCIPAL -->
+    <section class="mesas-card">
+      <div class="mesas-card-header">
+        <h2><i class="bi bi-table me-1"></i> Lista de mesas</h2>
+
+        <div class="mesas-actions d-flex align-items-center gap-2 flex-wrap">
+          <!-- Buscador -->
+          <form method="get" action="/mesas" class="d-flex gap-2">
+            <input type="text" name="q" class="form-control form-control-sm"
+                   placeholder="Buscar por ubicación" />
+            <button class="btn btn-mesa-primary btn-sm" type="submit">
+              <i class="bi bi-search"></i>
+            </button>
+          </form>
+
+          <!-- Botón nueva mesa -->
+          <a href="/mesa/crear" class="btn btn-mesa-success btn-sm">
+            <i class="bi bi-plus-circle"></i> Nueva Mesa
+          </a>
+        </div>
+      </div>
+
+      <div class="mesas-card-body">
+        <div class="table-responsive">
+          <table class="table mesas-table table-bordered align-middle text-center mb-0">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Ubicación</th>
+                <th>Capacidad</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="m : ${mesaLista}">
+                <td th:text="${m.idMesa}">1</td>
+                <td th:text="${m.ubicacion}">Zona A</td>
+                <td th:text="${m.capacidad}">4</td>
+                <td>
+                  <a th:href="@{'/mesa/crear?id=' + ${m.idMesa}}"
+                     class="btn btn-mesa-warning btn-sm me-1">
+                    <i class="bi bi-pencil"></i>
+                  </a>
+                  <form th:action="@{'/mesa/eliminar/' + ${m.idMesa}}"
+                        method="post"
+                        style="display:inline;">
+                    <button class="btn btn-mesa-danger btn-sm btn-danger" type="submit"
+                            onclick="return confirm('¿Seguro que deseas eliminar esta mesa?');">
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  </form>
+                </td>
+              </tr>
+
+              <tr th:if="${mesaLista == null or #lists.isEmpty(mesaLista)}">
+                <td colspan="4" class="text-muted py-4">
+                  <i class="bi bi-inbox me-1"></i> No hay mesas registradas.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer th:replace="~{fragments/_layout :: footer('Bolívar Salgado','bolivar@correo.com','Proyecto Mesas')}"></footer>
+</body>
+</html>

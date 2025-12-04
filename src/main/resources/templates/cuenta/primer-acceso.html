@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/_layout :: head('Primer acceso')}"></head>
+<body>
+
+<header th:replace="~{fragments/_layout :: header('cuenta')}"></header>
+
+<main class="container my-4" style="max-width: 600px;">
+
+  <div class="card shadow-sm">
+    <div class="card-body">
+      <h1 class="h4 mb-3 text-center">Completa tus datos</h1>
+      <p class="text-muted small text-center mb-4">
+        Es tu primer ingreso al sistema. Por seguridad, ingresa tu correo y crea una nueva contraseña.
+      </p>
+
+      <!-- Mensajes -->
+      <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+      <div th:if="${msg}" class="alert alert-success" th:text="${msg}"></div>
+
+      <form th:action="@{/cuenta/primer-acceso}" method="post" th:object="${form}">
+        <div class="mb-3">
+          <label class="form-label">Correo electrónico</label>
+          <input type="email"
+                 class="form-control"
+                 th:field="*{email}"
+                 placeholder="ejemplo@correo.com"
+                 required>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Nueva contraseña</label>
+          <input type="password"
+                 class="form-control"
+                 th:field="*{nuevaPassword}"
+                 minlength="4"
+                 required>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Repetir contraseña</label>
+          <input type="password"
+                 class="form-control"
+                 th:field="*{repetirPassword}"
+                 minlength="4"
+                 required>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100">
+          Guardar y continuar
+        </button>
+      </form>
+    </div>
+  </div>
+
+</main>
+
+<footer th:replace="~{fragments/_layout :: footer('Bolívar Salgado','bolivar@correo.com','Grupo A')}"></footer>
+</body>
+</html>

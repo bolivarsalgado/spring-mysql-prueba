@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+  <head th:replace="~{fragments/_layout :: head('Lista de Clientes — Proyecto')}"></head>
+
+  <body>
+    <div th:replace="~{fragments/_layout :: header('clientes')}"></div>
+
+    <style>
+      :root{
+        --topbar:#ff6b35;
+        --bg-page:#fff7ec;
+        --card-bg:#ffffff;
+        --card-border:rgba(0,0,0,.06);
+        --pill-bg:#f5f5f7;
+        --pill-border:rgba(0,0,0,.05);
+        --accent:#1abc9c;
+        --accent-soft:#e3faf3;
+        --muted:#6c757d;
+      }
+
+      body{
+        background:var(--bg-page);
+        color:#333;
+        font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,"Noto Sans","Apple Color Emoji","Segoe UI Emoji","Segoe UI Symbol";
+      }
+
+      /* ───── Barra superior tipo "menú" ───── */
+      .topbar-menu{
+        background:var(--topbar);
+        color:#fff;
+        padding:18px 0;
+        box-shadow:0 8px 20px rgba(0,0,0,.18);
+        position:relative;
+        z-index:1;
+      }
+      .topbar-menu-title{
+        font-size:1.7rem;
+        font-weight:700;
+        letter-spacing:.03em;
+      }
+
+      /* ───── Contenedor principal estilo tarjeta grande ───── */
+      .page-shell{
+        max-width:1150px;
+        margin:-32px auto 40px;
+        padding:0 1rem 2.5rem;
+        position:relative;
+        z-index:2;
+      }
+      .card-main{
+        background:var(--card-bg);
+        border-radius:22px;
+        border:1px solid var(--card-border);
+        box-shadow:0 18px 45px rgba(0,0,0,.12);
+        padding:1.75rem 1.5rem 1.75rem;
+      }
+
+      /* ───── Barra de acciones tipo filtros ───── */
+      .toolbar-filtros{
+        display:flex;
+        flex-wrap:wrap;
+        gap:.75rem;
+        align-items:center;
+        margin-bottom:1.5rem;
+      }
+      .pill-input{
+        background:var(--pill-bg);
+        border-radius:999px;
+        padding:.35rem .9rem;
+        border:1px solid var(--pill-border);
+        display:flex;
+        align-items:center;
+        gap:.35rem;
+        min-width:210px;
+      }
+      .pill-input input{
+        border:none;
+        background:transparent;
+        outline:none;
+        width:100%;
+        font-size:.9rem;
+      }
+      .pill-input i{
+        font-size:.9rem;
+        color:var(--muted);
+      }
+      .btn-pill{
+        border-radius:999px !important;
+        padding:.38rem 1.1rem;
+        font-size:.9rem;
+        display:inline-flex;
+        align-items:center;
+        gap:.35rem;
+        border:1px solid transparent;
+        white-space:nowrap;
+      }
+      .btn-pill-clean{
+        background:#fff;
+        border-color:var(--pill-border);
+        color:var(--muted);
+      }
+      .btn-pill-clean:hover{
+        background:#f1f3f5;
+      }
+      .btn-pill-main{
+        background:#16a085;
+        border-color:#16a085;
+        color:#fff;
+      }
+      .btn-pill-main:hover{
+        background:#13856c;
+        border-color:#13856c;
+        color:#fff;
+      }
+      .btn-pill-secondary{
+        background:#fff;
+        border-color:var(--pill-border);
+        color:#333;
+      }
+      .btn-pill-secondary:hover{
+        background:#f8f9fa;
+      }
+
+      /* ───── Tabla dentro de la tarjeta ───── */
+      .table-wrapper{
+        border-radius:18px;
+        border:1px solid rgba(0,0,0,.03);
+        overflow:hidden;
+      }
+      .table{
+        margin-bottom:0;
+      }
+      .table thead th{
+        background:#fff;
+        border-bottom:1px solid rgba(0,0,0,.06);
+        font-weight:600;
+        font-size:.9rem;
+      }
+      .table tbody tr{
+        transition:background .18s ease, transform .18s ease, box-shadow .18s ease;
+      }
+      .table-hover tbody tr:hover{
+        background:#fffdf6;
+        transform:translateY(-1px);
+        box-shadow:0 6px 16px rgba(0,0,0,.03);
+      }
+
+      .thumb{
+        width:64px;
+        height:64px;
+        object-fit:cover;
+        border-radius:18px;
+        border:1px solid rgba(0,0,0,.05);
+        box-shadow:0 4px 10px rgba(0,0,0,.12);
+      }
+      .badge-credito{
+        background:var(--accent-soft);
+        color:#0f766e;
+        font-weight:600;
+        border-radius:999px;
+        padding:.25rem .7rem;
+      }
+      .badge-destacado{
+        background:#ffe08a;
+        color:#b35a00;
+        border-radius:999px;
+        padding:.28rem .7rem;
+        font-size:.78rem;
+      }
+      .badge-no{
+        background:#e9ecef;
+        color:#6c757d;
+        border-radius:999px;
+        padding:.28rem .7rem;
+        font-size:.78rem;
+      }
+
+      .btn-primary{
+        background:#ff6b35;
+        border-color:#ff6b35;
+      }
+      .btn-primary:hover{
+        background:#ff8533;
+        border-color:#ff8533;
+      }
+      .btn-warning{
+        background:#f0ad4e;
+        border-color:#f0ad4e;
+        color:#fff;
+      }
+      .btn-warning:hover{
+        background:#ec971f;
+        border-color:#ec971f;
+        color:#fff;
+      }
+
+      @media (max-width: 768px){
+        .card-main{
+          padding:1.2rem .9rem 1.4rem;
+        }
+        .table-wrapper{
+          border-radius:14px;
+        }
+      }
+    </style>
+
+    <!-- ───── Barra superior tipo menú ───── -->
+    <div class="topbar-menu">
+      <div class="container d-flex justify-content-between align-items-center">
+        <div class="topbar-menu-title">
+          Menú de Clientes
+        </div>
+        <div class="d-none d-md-flex align-items-center gap-3 small">
+          <span class="opacity-75">Gestión de clientes</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ───── CONTENIDO PRINCIPAL ───── -->
+    <div class="page-shell">
+      <div class="card-main">
+
+        <!-- 🔹 Barra de “filtros / acciones” inspirada en el menú -->
+        <div class="toolbar-filtros">
+
+          <!-- “Filtro” visual: nombre -->
+          <div class="pill-input">
+            <i class="bi bi-person-lines-fill"></i>
+            <input type="text" placeholder="Nombre o apellido…" disabled>
+          </div>
+
+          <!-- “Filtro” visual: correo -->
+          <div class="pill-input">
+            <i class="bi bi-envelope"></i>
+            <input type="text" placeholder="Email contiene…" disabled>
+          </div>
+
+          <button type="button" class="btn btn-pill btn-pill-clean">
+            <i class="bi bi-x-circle"></i> Limpiar
+          </button>
+
+          <div class="ms-auto d-flex flex-wrap gap-2">
+            <a th:href="@{/clientes/busquedas}" class="btn btn-pill btn-pill-secondary">
+              <i class="bi bi-search"></i> Búsquedas
+            </a>
+            <a th:href="@{/crear}" class="btn btn-pill btn-pill-main">
+              <i class="bi bi-plus-circle"></i> Agregar cliente
+            </a>
+          </div>
+        </div>
+
+        <!-- 🔹 Tabla dentro de un wrapper -->
+        <div class="table-wrapper">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle">
+              <thead>
+                <tr>
+                  <th class="text-center">ID</th>
+                  <th>Nombre</th>
+                  <th>Apellidos</th>
+                  <th>Email</th>
+                  <th>Teléfono</th>
+                  <th class="text-center">Crédito</th>
+                  <th class="text-center">Destacado</th>
+                  <th class="text-center">Foto</th>
+                  <th class="text-center">Acciones</th>
+                </tr>
+              </thead>
+              <tbody>
+                <!-- Iterar lista -->
+                <tr th:each="cliente : ${clienteLista}">
+                  <td class="text-center" th:text="${cliente.id}">1</td>
+                  <td th:text="${cliente.nombre}">Nombre</td>
+                  <td th:text="${cliente.apellidos}">Apellidos</td>
+                  <td>
+                    <a th:href="${'mailto:' + cliente.email}"
+                       th:text="${cliente.email}">correo@dominio.com</a>
+                  </td>
+                  <td th:text="${cliente.telefono}">555-555</td>
+                  <td class="text-center">
+                    <span class="badge-credito"
+                          th:text="${#numbers.formatDecimal(cliente.credito, 1, 2)}">0.00</span>
+                  </td>
+                  <td class="text-center">
+                    <span th:if="${cliente.destacado != null and cliente.destacado > 0}"
+                          class="badge-destacado">
+                      ⭐ Destacado
+                    </span>
+                    <span th:if="${cliente.destacado == null or cliente.destacado <= 0}"
+                          class="badge-no">
+                      Normal
+                    </span>
+                  </td>
+                  <td class="text-center">
+                    <!-- Foto desde /{fotocliente} (C:\productos) o default -->
+                    <img class="thumb"
+                         th:if="${cliente.fotocliente != null}"
+                         th:src="@{'/' + ${cliente.fotocliente}}"
+                         alt="Foto Cliente"
+                         onerror="this.onerror=null;this.src='/images/cliente/default.png'">
+                    <img class="thumb"
+                         th:if="${cliente.fotocliente == null}"
+                         src="/images/cliente/default.png"
+                         alt="Foto Cliente">
+                  </td>
+                  <td class="text-center">
+                    <a th:if="${cliente.id != null and cliente.id > 0}"
+                       th:href="@{/ver/{id}(id=${cliente.id})}"
+                       class="btn btn-primary btn-sm me-1">
+                      Ver
+                    </a>
+                    <a th:if="${cliente.id != null and cliente.id > 0}"
+                       th:href="@{/modificar/{id}(id=${cliente.id})}"
+                       class="btn btn-warning btn-sm">
+                      Editar
+                    </a>
+                    <span th:unless="${cliente.id != null and cliente.id > 0}"
+                          class="text-muted small">
+                      Sin ID
+                    </span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div> <!-- /table-responsive -->
+        </div> <!-- /table-wrapper -->
+
+      </div> <!-- /card-main -->
+    </div> <!-- /page-shell -->
+
+    <div th:replace="~{fragments/_layout :: footer('Bolívar Salgado','bolivar@ejemplo.com','4°A')}"></div>
+  </body>
+</html>

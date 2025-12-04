@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width,initial-scale=1" />
+	<title th:text="${pedido.idPedido != null ? 'Editar Pedido' : 'Registrar Pedido'}">Registrar Pedido</title>
+
+	<!-- Bootstrap 5 + Icons -->
+	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+	<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+	<style>
+		:root {
+			/* Paleta naranja */
+			--brand-a: #ff6b35;
+			/* naranja intenso */
+			--brand-b: #ff9f43;
+			/* naranja suave */
+			--ink: #2b2622;
+			--muted: #6b7280;
+			--line: #f0d8c6;
+			--card: #ffffff;
+		}
+
+		body {
+			background: #fff7ec;
+			color: var(--ink);
+		}
+
+		.wrap {
+			max-width: 980px;
+			margin: 28px auto 64px;
+			padding: 0 16px;
+		}
+
+		.hero {
+			position: relative;
+			overflow: hidden;
+			border-radius: 18px;
+			background: linear-gradient(120deg, var(--brand-a), var(--brand-b));
+			color: #fff;
+			padding: 28px 24px;
+			box-shadow: 0 12px 36px rgba(200, 120, 40, .28);
+		}
+
+		.hero h1 {
+			font-weight: 800;
+			letter-spacing: .2px;
+		}
+
+		.hero .crumb {
+			display: inline-flex;
+			gap: .5rem;
+			align-items: center;
+			background: rgba(255, 255, 255, .18);
+			border: 1px solid rgba(255, 255, 255, .35);
+			padding: .35rem .7rem;
+			border-radius: 999px;
+			font-weight: 600;
+		}
+
+		.steps {
+			display: flex;
+			gap: 18px;
+			margin-top: 14px;
+			flex-wrap: wrap;
+		}
+
+		.step {
+			display: flex;
+			align-items: center;
+			gap: .6rem;
+			color: #fff4e6;
+			font-weight: 600;
+			font-size: .9rem;
+		}
+
+		.step .dot {
+			width: 26px;
+			height: 26px;
+			border-radius: 999px;
+			display: grid;
+			place-items: center;
+			background: #fff;
+			color: #8a4b1f;
+			font-weight: 800;
+		}
+
+		.step.is-active .dot {
+			background: #b34100;
+			color: #fff;
+		}
+
+		.step .label {
+			opacity: .9;
+		}
+
+		.cardx {
+			background: var(--card);
+			border: 1px solid var(--line);
+			border-radius: 18px;
+			box-shadow: 0 8px 30px rgba(16, 24, 40, .06);
+			overflow: hidden;
+		}
+
+		.cardx .head {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			padding: 16px 18px;
+			background: #fff2e4;
+			border-bottom: 1px solid var(--line);
+		}
+
+		.cardx .body {
+			padding: 22px;
+		}
+
+		.fgroup {
+			position: relative;
+			margin-bottom: 1.25rem;
+		}
+
+		.fgroup .icon {
+			position: absolute;
+			left: 12px;
+			top: 50%;
+			transform: translateY(-50%);
+			color: #997462;
+			font-size: 1rem;
+		}
+
+		.fgroup .form-control,
+		.fgroup .form-select {
+			padding-left: 2.2rem;
+			height: calc(3.25rem + 2px);
+			border-radius: 12px;
+			border: 1px solid var(--line);
+		}
+
+		.fgroup .form-control:focus,
+		.fgroup .form-select:focus {
+			box-shadow: 0 0 0 .25rem rgba(255, 126, 69, .20);
+			border-color: #ffb88a;
+		}
+
+		.fgroup .form-text {
+			color: var(--muted);
+		}
+
+		.info-block {
+			border: 1px dashed var(--line);
+			background: #fff9f2;
+			border-radius: 12px;
+			padding: 14px 16px;
+		}
+
+		.btn-brand {
+			background: linear-gradient(120deg, var(--brand-a), var(--brand-b));
+			border: 1px solid transparent;
+			color: #fff;
+			font-weight: 700;
+			box-shadow: 0 8px 20px rgba(255, 143, 59, .35);
+		}
+
+		.btn-brand:hover {
+			filter: brightness(.95);
+		}
+
+		.btn-ghost {
+			border: 1px solid #f1d6c5;
+			background: #fff;
+			color: var(--ink);
+			font-weight: 700;
+		}
+
+		.btn-ghost:hover {
+			background: #fff3e6;
+		}
+
+		@media (max-width:576px) {
+			.hero {
+				padding: 22px 16px;
+			}
+		}
+	</style>
+</head>
+
+<body>
+	<div class="wrap">
+		<!-- Banner -->
+		<section class="hero mb-4">
+			<div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+				<div>
+					<span class="crumb mb-2"><i class="bi bi-receipt-cutoff"></i>
+						<span th:text="${pedido.idPedido != null ? 'Edición' : 'Registro'}">Registro</span>
+					</span>
+					<h1 class="h3 m-0"
+						th:text="${pedido.idPedido != null ? 'Editar Pedido' : 'Registrar Nuevo Pedido'}">
+						Registrar Nuevo Pedido
+					</h1>
+				</div>
+				<div class="text-end small">
+					<div class="opacity-75">Fecha actual</div>
+					<div class="fw-semibold">
+						<span
+							th:text="${#temporals.format(T(java.time.LocalDateTime).now(), 'dd/MM/yyyy HH:mm')}">09/10/2025
+							09:00</span>
+					</div>
+				</div>
+			</div>
+
+			<!-- Steps -->
+			<div class="steps">
+				<div class="step is-active">
+					<div class="dot">1</div>
+					<div class="label">Datos del pedido</div>
+				</div>
+				<div class="step">
+					<div class="dot">2</div>
+					<div class="label">Confirmación</div>
+				</div>
+				<div class="step">
+					<div class="dot">3</div>
+					<div class="label">Agregar productos</div>
+				</div>
+			</div>
+		</section>
+
+		<!-- Formulario -->
+		<section class="cardx">
+			<div class="head">
+				<div class="fw-semibold"><i class="bi bi-ui-checks-grid me-1"></i> Completa los campos</div>
+				<span class="text-muted small">Todos los campos son obligatorios</span>
+			</div>
+			<div class="body">
+				<form th:action="@{/pedido/guardar}" method="post" th:object="${pedido}">
+
+					<!-- Hidden ID (edición) -->
+					<input type="hidden" th:field="*{idPedido}" />
+
+					<!-- Cliente -->
+					<div class="fgroup">
+						<i class="bi bi-person-badge icon"></i>
+						<label for="clienteId" class="form-label fw-bold">Cliente</label>
+						<select class="form-select form-select-lg" id="clienteId" th:field="*{cliente.id}" required>
+							<option value="" disabled
+								th:selected="${pedido.cliente == null or pedido.cliente.id == null}">
+								-- Selecciona un cliente --
+							</option>
+							<option th:each="c : ${clientes}" th:value="${c.id}" th:text="${c.nombre}"></option>
+						</select>
+						<div class="form-text">Selecciona el cliente del pedido.</div>
+					</div>
+
+					<!-- NUEVO: Reserva del día (CONFIRMADA) -->
+					<div class="fgroup">
+						<i class="bi bi-calendar-check icon"></i>
+						<label class="form-label fw-bold">Reserva del día (CONFIRMADA)</label>
+
+						<!-- Si no hay reservas confirmadas hoy -->
+						<div class="info-block small" th:if="${#lists.isEmpty(reservasHoy)}">
+							No hay reservas <strong>CONFIRMADAS</strong> para hoy. Podrás guardar el pedido sin enlazar
+							una reserva.
+						</div>
+
+						<!-- Select visible solo si hay reservas -->
+						<select class="form-select form-select-lg" name="idReserva"
+							th:if="${!#lists.isEmpty(reservasHoy)}">
+							<option value="">-- Sin enlazar --</option>
+							<option th:each="r : ${reservasHoy}" th:value="${r.idReserva}"
+								th:text="${#strings.concat('Cliente: ', r.cliente?.nombre, ' | Mesa ', r.mesa?.idMesa, ' | ', #temporals.format(r.hora, 'HH:mm'))}">
+							</option>
+						</select>
+						<div class="form-text">Solo aparecen las reservas en estado <b>CONFIRMADA</b> con fecha de hoy.
+						</div>
+					</div>
+
+					<!-- Productos (checkboxes externos al bean) -->
+					<div class="fgroup">
+						<i class="bi bi-box-seam icon"></i>
+						<label class="form-label fw-bold">Productos</label>
+
+						<div class="border rounded p-3"
+							style="max-height: 220px; overflow-y: auto; background: #fff9f2;">
+							<div class="form-check d-flex align-items-center justify-content-between"
+								th:each="p : ${productos}">
+								<div>
+									<input class="form-check-input" type="checkbox" th:id="'prod_' + ${p.id}"
+										th:value="${p.id}" th:attr="data-precio=${p.precio}"
+										name="productosSeleccionados" />
+									<label class="form-check-label ms-2" th:for="'prod_' + ${p.id}"
+										th:text="${p.nombre}"></label>
+								</div>
+								<span class="badge text-bg-light border">
+									$<span
+										th:text="${#numbers.formatDecimal(p.precio, 1, 'COMMA', 2, 'POINT')}">0.00</span>
+								</span>
+							</div>
+						</div>
+
+						<div class="form-text">
+							Marca los productos que deseas incluir en el pedido. El total se actualizará
+							automáticamente.
+						</div>
+					</div>
+
+					<!-- Empleado -->
+					<div class="fgroup">
+						<i class="bi bi-person-workspace icon"></i>
+						<label for="empleadoId" class="form-label fw-bold">Empleado que atiende</label>
+						<select id="empleadoId" class="form-select form-select-lg" th:field="*{empleado.clave}"
+							required>
+							<option value="" disabled
+								th:selected="${pedido.empleado == null or pedido.empleado.clave == null}">
+								-- Selecciona un empleado --
+							</option>
+							<option th:each="e : ${empleados}" th:value="${e.clave}" th:text="${e.nombreCompleto}">
+							</option>
+						</select>
+						<div class="form-text">Empleado responsable de registrar/entregar el pedido.</div>
+					</div>
+
+					<!-- Total (solo lectura; no bindear con th:field) -->
+					<div class="fgroup">
+						<i class="bi bi-currency-dollar icon"></i>
+						<label for="total" class="form-label fw-bold">Total del Pedido ($)</label>
+						<input type="number" class="form-control form-control-lg" id="total" name="total" step="0.01"
+							min="0" th:value="${pedido.total != null ? pedido.total : 0}" placeholder="Ej: 150.50"
+							readonly>
+						<div class="form-text">Se calcula automáticamente según los productos seleccionados.</div>
+					</div>
+
+					<!-- Fecha editable SOLO en edición -->
+					<div class="fgroup" th:if="${pedido.idPedido != null}">
+						<i class="bi bi-calendar-event icon"></i>
+						<label for="fecha" class="form-label fw-bold">Fecha del Pedido</label>
+						<input type="datetime-local" class="form-control form-control-lg" id="fecha" name="fecha"
+							th:value="${pedido.fecha != null ? #temporals.format(pedido.fecha, 'yyyy-MM-dd''T''HH:mm') : ''}"
+							required>
+						<div class="form-text">Puede modificar la fecha del pedido.</div>
+					</div>
+
+					<!-- Fecha automática en creación -->
+					<div class="fgroup" th:if="${pedido.idPedido == null}">
+						<label class="form-label fw-bold"><i class="bi bi-clock-history me-1"></i> Fecha de
+							Creación</label>
+						<div class="info-block">
+							<div class="small text-muted">Se establecerá automáticamente al guardar:</div>
+							<div class="fw-semibold">
+								<input type="text" class="form-control-plaintext"
+									th:value="${#temporals.format(T(java.time.LocalDateTime).now(), 'dd/MM/yyyy HH:mm')}"
+									readonly>
+							</div>
+						</div>
+					</div>
+
+					<!-- Actions -->
+					<div class="d-grid gap-2 mt-4">
+						<button type="submit" class="btn btn-brand btn-lg">
+							<i class="bi bi-save me-2"></i>
+							<span th:text="${pedido.idPedido != null ? 'Actualizar Pedido' : 'Guardar Pedido'}">Guardar
+								Pedido</span>
+						</button>
+						<a th:href="@{/pedidos}" class="btn btn-ghost btn-lg">
+							<i class="bi bi-arrow-left me-2"></i> Volver a la lista
+						</a>
+					</div>
+				</form>
+			</div>
+		</section>
+	</div>
+
+	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+	<script>
+		(function () {
+			const totalInput = document.getElementById('total');
+
+			function recalcularTotal() {
+				const marcados = document.querySelectorAll('input[name="productosSeleccionados"]:checked');
+				let total = 0;
+				marcados.forEach(ch => {
+					const precio = parseFloat(ch.getAttribute('data-precio')) || 0;
+					total += precio;
+				});
+				totalInput.value = total.toFixed(2);
+			}
+
+			document.addEventListener('change', (e) => {
+				if (e.target && e.target.matches('input[name="productosSeleccionados"]')) {
+					recalcularTotal();
+				}
+			});
+
+			window.addEventListener('DOMContentLoaded', recalcularTotal);
+		})();
+	</script>
+</body>
+
+</html>

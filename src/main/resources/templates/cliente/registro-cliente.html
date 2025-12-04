@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Registro de cliente</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    :root{
+      --naranja:#ff6b35;
+      --naranja-clar:#ff9f43;
+      --fondo:#fff7ec;
+      --gris:#6b7280;
+      --texto:#111827;
+      --campo:#f9fafb;
+      --borde:#e5e7eb;
+    }
+
+    /* Fondo general */
+    body{
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:24px;
+      font-family:'Segoe UI',sans-serif;
+      background:
+        radial-gradient(circle at top left,#ffe4c4 0,transparent 45%),
+        radial-gradient(circle at bottom right,#ffe7cc 0,transparent 40%),
+        var(--fondo);
+    }
+
+    /* Tarjeta principal */
+    .card-registro{
+      width:100%;
+      max-width:520px;
+      background:#ffffff;
+      border-radius:26px;
+      box-shadow:0 18px 40px rgba(15,23,42,.18);
+      padding:26px 28px 24px;
+      position:relative;
+      overflow:hidden;
+    }
+
+    .card-registro::before{
+      content:"";
+      position:absolute;
+      inset:-80px auto auto -80px;
+      width:220px; height:220px;
+      background:radial-gradient(circle,rgba(255,107,53,.18),transparent 60%);
+      opacity:.9;
+      pointer-events:none;
+    }
+
+    .card-registro-inner{
+      position:relative;
+      z-index:1;
+    }
+
+    /* Encabezado */
+    .card-registro-header{
+      text-align:left;
+      margin-bottom:1.1rem;
+    }
+    .pill-registro{
+      display:inline-flex;
+      align-items:center;
+      gap:.4rem;
+      padding:.2rem .7rem;
+      border-radius:999px;
+      background:rgba(255,107,53,.08);
+      color:#c05621;
+      font-size:.75rem;
+      font-weight:600;
+      text-transform:uppercase;
+      letter-spacing:.06em;
+    }
+    .pill-dot{
+      width:8px;height:8px;border-radius:999px;
+      background:#fb923c;
+    }
+
+    h1{
+      font-size:1.45rem;
+      font-weight:600;
+      margin:.55rem 0 .15rem;
+      color:var(--texto);
+    }
+
+    .subtitle{
+      font-size:.9rem;
+      color:var(--gris);
+      margin-bottom:.25rem;
+    }
+
+    /* Mensaje */
+    .alert{
+      font-size:.85rem;
+      padding:.4rem .75rem;
+    }
+
+    /* Campos */
+    .form-label{
+      font-weight:600;
+      font-size:.9rem;
+      color:#1f2933;
+    }
+
+    .form-control{
+      border-radius:12px;
+      background:var(--campo);
+      border:1px solid var(--borde);
+      height:44px;
+      font-size:.9rem;
+    }
+
+    .form-control:focus{
+      border-color:var(--naranja);
+      box-shadow:0 0 0 .16rem rgba(255,107,53,.20);
+    }
+
+    /* Botón principal */
+    .btn-primary{
+      background:linear-gradient(120deg,var(--naranja),var(--naranja-clar));
+      border:none;
+      font-weight:600;
+      border-radius:999px;
+      height:46px;
+      box-shadow:0 10px 22px rgba(249,115,22,.35);
+      font-size:.95rem;
+    }
+    .btn-primary:hover{
+      filter:brightness(.96);
+    }
+
+    .link-muted{
+      text-align:center;
+      display:block;
+      font-size:.85rem;
+      margin-top:8px;
+      color:var(--gris);
+      text-decoration:none;
+    }
+    .link-muted:hover{
+      text-decoration:underline;
+    }
+
+    @media (max-width:576px){
+      .card-registro{
+        padding:22px 18px 20px;
+        border-radius:22px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="card-registro">
+  <div class="card-registro-inner">
+    <div class="card-registro-header">
+      <span class="pill-registro">
+        <span class="pill-dot"></span>
+        Nuevo cliente
+      </span>
+      <h1>Crear cuenta de cliente</h1>
+      <p class="subtitle">
+        Registra tus datos para poder realizar reservas y pedidos en el restaurante.
+      </p>
+    </div>
+
+    <!-- Mensaje si hubo error de username -->
+    <div th:if="${msgRegistro}"
+         class="alert alert-warning text-center"
+         th:text="${msgRegistro}">
+    </div>
+
+    <form th:action="@{/registro-cliente}" th:object="${form}" method="post">
+
+      <div class="mb-3">
+        <label class="form-label">Nombre</label>
+        <input class="form-control" th:field="*{nombre}" required>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Apellidos</label>
+        <input class="form-control" th:field="*{apellidos}" required>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Email</label>
+        <input type="email" class="form-control" th:field="*{email}" required>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Teléfono</label>
+        <input class="form-control" th:field="*{telefono}">
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Usuario</label>
+        <input class="form-control" th:field="*{username}" required>
+      </div>
+
+      <div class="mb-4">
+        <label class="form-label">Contraseña</label>
+        <input type="password" class="form-control" th:field="*{password}" required>
+      </div>
+
+      <button class="btn btn-primary w-100 py-2 mb-2">Crear cuenta</button>
+
+      <a th:href="@{/login}" class="link-muted">
+        ¿Ya tienes cuenta? Inicia sesión aquí
+      </a>
+    </form>
+  </div>
+</div>
+
+</body>
+</html>

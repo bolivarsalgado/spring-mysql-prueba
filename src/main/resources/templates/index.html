@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="https://www.thymeleaf.org/thymeleaf-extras-springsecurity6"
+      lang="es">
+<head th:replace="fragments/_layout :: head('Inicio — Proyecto')"></head>
+
+<body style="background:#2b1608;">
+<div th:replace="fragments/_layout :: header('home')"></div>
+
+<style>
+  :root{
+    --brand-a:#ff7a33;
+    --brand-b:#ffb66e;
+    --bg-dark:#2b1608;       /* Fondo naranja oscuro */
+    --fg:#f5e9e1;            /* Texto claro */
+    --muted:#e2c7b6;         /* Texto suave */
+    --card-bg:#fffaf7;       /* Tarjeta crema */
+    --border:#f1d4c5;
+  }
+
+  body{
+    font-family:"Segoe UI",system-ui,Roboto,Arial;
+    background:linear-gradient(180deg,#3a1d0c,#2b1608 70%);
+    color:var(--fg);
+  }
+
+  /* ===========================
+          HERO
+  ============================ */
+  .hero{
+    background: linear-gradient(135deg, rgba(255,122,51,.9), rgba(255,182,110,.92));
+    border-radius:1.5rem;
+    padding:3rem 1.5rem 2.5rem;
+    margin-bottom:2.4rem;
+    text-align:center;
+    color:#fffdfb;
+    position:relative;
+    overflow:hidden;
+    box-shadow:0 14px 36px rgba(255,125,60,.32);
+  }
+
+  .hero::before{
+    content:"";
+    position:absolute;
+    inset:auto auto -60px -60px;
+    width:200px; height:200px;
+    background:radial-gradient(circle, rgba(255,255,255,.45), transparent 65%);
+    border-radius:50%;
+  }
+
+  .hero::after{
+    content:"";
+    position:absolute;
+    inset:-40px -40px auto auto;
+    width:160px; height:160px;
+    background:radial-gradient(circle, rgba(255,255,255,.35), transparent 70%);
+    border-radius:50%;
+  }
+
+  .hero h1{
+    font-weight:700;
+    margin-bottom:.4rem;
+  }
+
+  .hero p{
+    opacity:.9;
+    font-size:1rem;
+  }
+
+  .hero .user-info{
+    margin-top:.6rem;
+    font-size:.95rem;
+  }
+
+  .hero .badge{
+    background:#fff;
+    color:#ff7a33 !important;
+    border:1px solid #ffd7b4;
+  }
+
+  /* Imagen grande */
+  .hero .thumb{
+    margin-top:1.5rem;
+    border-radius:1rem;
+    overflow:hidden;
+    border:1px solid rgba(255,255,255,.45);
+    box-shadow:0 10px 25px rgba(0,0,0,.25);
+  }
+  .hero .thumb img{
+    width:100%;
+    height:auto;
+    object-fit:cover;
+    max-height:220px;
+  }
+
+  /* ===========================
+          TARJETA ROLES
+  ============================ */
+  .info-card{
+    background:var(--card-bg);
+    border-radius:1.2rem;
+    border:1px solid var(--border);
+    padding:1.8rem 1.6rem;
+    max-width:780px;
+    margin:0 auto 1.5rem;
+    box-shadow:0 8px 22px rgba(255,156,84,.25);
+    color:#4d2b1b;
+  }
+
+  .info-card h5{
+    font-weight:600;
+    font-size:1.05rem;
+    display:flex;
+    align-items:center;
+    gap:.4rem;
+    color:#4d2b1b;
+  }
+
+  .info-card h5::before{
+    content:"";
+    width:12px; height:12px;
+    border-radius:50%;
+    background:linear-gradient(135deg,var(--brand-a),var(--brand-b));
+    box-shadow:0 0 0 4px rgba(255,125,60,.25);
+  }
+
+  .info-card ul{
+    margin-top:.8rem;
+    padding-left:1.2rem;
+    color:#7b4b33;
+    line-height:1.48rem;
+  }
+
+  .info-card li strong{
+    color:#ff7a33;
+  }
+
+  @media (min-width:768px){
+    .hero{text-align:left; padding:3rem 2.5rem;}
+  }
+</style>
+
+<main class="container py-4 py-lg-5">
+
+  <!-- HERO -->
+  <section class="hero">
+    <h1>Bienvenido</h1>
+    <p>Este es tu panel principal del sistema.</p>
+
+    <p class="user-info" sec:authorize="isAuthenticated()">
+      Usuario:
+      <strong><span sec:authentication="name"></span></strong>
+      &nbsp;•&nbsp;
+      Rol:
+      <span class="badge"
+            th:text="${#strings.substring(#authentication.authorities[0].authority, 5)}">
+            ADMINISTRADOR
+      </span>
+    </p>
+
+    <div class="thumb d-none d-md-block">
+      <img th:src="@{/images/hero.jpg}" alt="Vista del sistema">
+    </div>
+  </section>
+
+  <!-- INFORMACIÓN -->
+  <section>
+    <div class="info-card">
+      <h5>¿Qué puedes hacer con tu rol?</h5>
+      <ul>
+        <li><strong>ADMINISTRADOR</strong>: acceso completo al sistema y gestión de usuarios.</li>
+        <li><strong>CAJERO</strong>: gestionar clientes, crear ventas y reservas.</li>
+        <li><strong>COCINERO</strong>: consultar clientes y ver detalle de ventas.</li>
+        <li><strong>MESERO</strong>: ver y editar sus propias ventas.</li>
+        <li><strong>SUPERVISOR</strong>: administrar mesas, productos y empleados.</li>
+        <li><strong>CLIENTE</strong>: crear y consultar sus reservas.</li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+
+<div th:replace="fragments/_layout :: footer('Bolívar Salgado','bolivar@ejemplo.com','4°A')"></div>
+</body>
+</html>

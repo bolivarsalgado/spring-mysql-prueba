@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width,initial-scale=1" />
+	<title>Pedidos</title>
+
+	<!-- Bootstrap 5 + Icons -->
+	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+	<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+	<style>
+		:root {
+			/* Paleta naranja */
+			--brand-a: #ff6b35;
+			/* naranja intenso */
+			--brand-b: #ff9f43;
+			/* naranja suave */
+			--ink: #2b2622;
+			--muted: #6b7280;
+			--paper: #fff7ec;
+			--card: #ffffff;
+			--line: #f0e0d4;
+		}
+
+		body {
+			background: var(--paper);
+			color: var(--ink);
+		}
+
+		.wrap {
+			max-width: 1200px;
+			margin: 28px auto 64px;
+			padding: 0 16px;
+		}
+
+		/* Header principal */
+		.hero {
+			background: linear-gradient(120deg, var(--brand-a), var(--brand-b));
+			color: #fff;
+			border-radius: 18px;
+			padding: 20px 22px;
+			box-shadow: 0 12px 36px rgba(180, 90, 40, .35);
+		}
+
+		.hero h1 {
+			font-weight: 800;
+			letter-spacing: .2px;
+		}
+
+		.pill {
+			display: inline-flex;
+			align-items: center;
+			gap: .5rem;
+			background: rgba(255, 255, 255, .18);
+			border: 1px solid rgba(255, 255, 255, .4);
+			padding: .35rem .75rem;
+			border-radius: 999px;
+			font-weight: 600;
+		}
+
+		.btn-hero {
+			background: #fff;
+			color: #5a341c;
+			border: 0;
+			font-weight: 700;
+			box-shadow: 0 8px 20px rgba(255, 180, 120, .4);
+		}
+
+		.btn-hero:hover {
+			filter: brightness(.95);
+		}
+
+		/* Cards */
+		.order-card {
+			border: 1px solid var(--line);
+			border-radius: 16px;
+			background: var(--card);
+			box-shadow: 0 8px 28px rgba(16, 24, 40, .06);
+			transition: transform .15s ease, box-shadow .15s ease;
+			overflow: hidden;
+		}
+
+		.order-card:hover {
+			transform: translateY(-2px);
+			box-shadow: 0 14px 36px rgba(16, 24, 40, .12);
+		}
+
+		.order-head {
+			background: #fff3e6;
+			padding: 12px 16px;
+			border-bottom: 1px solid var(--line);
+			display: flex;
+			justify-content: center;
+			align-items: center;
+			gap: .5rem;
+			font-weight: 700;
+			color: #d35400;
+		}
+
+		.order-body {
+			padding: 18px 16px;
+			text-align: center;
+		}
+
+		.order-meta {
+			color: var(--muted);
+		}
+
+		.order-price {
+			font-size: 1.25rem;
+			font-weight: 800;
+			color: #d35400;
+			background: #ffe6cc;
+			border-radius: 10px;
+			display: inline-block;
+			padding: .25rem .6rem;
+		}
+
+		.order-actions .btn {
+			font-weight: 700;
+		}
+
+		.btn-brand {
+			background: linear-gradient(120deg, var(--brand-a), var(--brand-b));
+			color: #fff;
+			border: 0;
+		}
+
+		.btn-brand:hover {
+			filter: brightness(.96);
+		}
+
+		.btn-outline-ink {
+			border-color: #f0d8c6;
+			color: var(--ink);
+		}
+
+		.btn-outline-ink:hover {
+			background: #fff3e6;
+			color: var(--ink);
+		}
+
+		/* Empty state */
+		.empty {
+			border: 1px dashed var(--line);
+			background: #fff;
+			border-radius: 16px;
+			padding: 28px;
+		}
+	</style>
+</head>
+
+<body>
+
+	<!-- 🔹 Header común del sitio -->
+	<header th:insert="~{fragments/_layout :: header('pedidos')}"></header>
+
+	<div class="wrap">
+		<!-- Header de la página -->
+		<section class="hero mb-4">
+			<div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+				<div>
+					<h1 class="h3 m-0">Nuestros Pedidos</h1>
+					<div class="mt-2 pill">
+						<i class="bi bi-collection"></i>
+						<span th:text="${'Total: ' + (pedidoLista != null ? #lists.size(pedidoLista) : 0)}">Total:
+							0</span>
+					</div>
+				</div>
+				<div>
+					<!-- 🔒 Solo ADMIN, CAJERO y MESERO pueden crear -->
+					<a th:href="@{/pedido/crear}" class="btn btn-hero"
+						sec:authorize="hasAnyRole('ROLE_ADMIN','ROLE_CAJERO','ROLE_MESERO')">
+						<i class="bi bi-plus-circle me-2"></i> Nuevo Pedido
+					</a>
+				</div>
+			</div>
+		</section>
+
+		<!-- 🔎 Filtros de búsqueda -->
+		<section class="card mb-4">
+			<div class="card-body">
+				<form class="row g-3 align-items-end" th:action="@{/pedidos/buscar}" method="get">
+					<!-- Cliente -->
+					<div class="col-12 col-md-4">
+						<label for="clienteId" class="form-label">Cliente</label>
+						<select class="form-select" id="clienteId" name="clienteId">
+							<option value="" th:selected="${filtros == null or filtros.c == null}">Todos</option>
+
+							<option th:each="c : ${clientes}" th:value="${c.id}"
+								th:selected="${filtros != null and filtros.c != null and filtros.c == c.id}"
+								th:text="${c.nombre + ' (#' + c.id + ')'}">Cliente</option>
+						</select>
+					</div>
+
+					<!-- Desde -->
+					<div class="col-6 col-md-3">
+						<label for="desde" class="form-label">Desde</label>
+						<input type="date" class="form-control" id="desde" name="desde"
+							th:value="${filtros != null ? filtros.d : ''}">
+					</div>
+
+					<!-- Hasta -->
+					<div class="col-6 col-md-3">
+						<label for="hasta" class="form-label">Hasta</label>
+						<input type="date" class="form-control" id="hasta" name="hasta"
+							th:value="${filtros != null ? filtros.h : ''}">
+					</div>
+
+					<!-- Acciones -->
+					<div class="col-12 col-md-2 d-grid">
+						<button type="submit" class="btn btn-brand">
+							<i class="bi bi-search me-1"></i> Buscar
+						</button>
+					</div>
+					<div class="col-12 col-md-auto">
+						<a class="btn btn-outline-ink" th:href="@{/pedidos}">
+							<i class="bi bi-eraser me-1"></i> Limpiar
+						</a>
+					</div>
+				</form>
+
+				<!-- Chips de filtros activos (opcional) -->
+				<div class="mt-3"
+					th:if="${filtros != null and (filtros.c != null or (filtros.d != null and filtros.d != '') or (filtros.h != null and filtros.h != ''))}">
+					<span class="badge text-bg-light border me-2" th:if="${filtros.c != null}">
+						<i class="bi bi-person-badge me-1"></i>
+						Cliente: <span th:text="${filtros.c}">id</span>
+					</span>
+					<span class="badge text-bg-light border me-2" th:if="${filtros.d != null and filtros.d != ''}">
+						<i class="bi bi-calendar-date me-1"></i>
+						Desde: <span th:text="${filtros.d}">yyyy-MM-dd</span>
+					</span>
+					<span class="badge text-bg-light border" th:if="${filtros.h != null and filtros.h != ''}">
+						<i class="bi bi-calendar-date me-1"></i>
+						Hasta: <span th:text="${filtros.h}">yyyy-MM-dd</span>
+					</span>
+				</div>
+			</div>
+		</section>
+
+		<!-- Grid -->
+		<section class="row g-4">
+			<!-- Card -->
+			<div class="col-xl-3 col-lg-4 col-md-6" th:each="p : ${pedidoLista}">
+				<article class="order-card h-100">
+					<div class="order-head">
+						<i class="bi bi-receipt-cutoff"></i>
+						Pedido #<span th:text="${p.idPedido}">1</span>
+					</div>
+					<div class="order-body">
+						<div class="mb-3 order-meta">
+							<div class="mb-1">
+								<strong class="text-dark">Cliente:</strong>
+								<span
+									th:text="${p.cliente != null ? p.cliente.nombre + ' (#' + p.cliente.id + ')' : 'Sin cliente'}">Sin
+									cliente</span>
+							</div>
+							<div class="mb-1">
+								<strong class="text-dark">Fecha:</strong>
+								<span
+									th:text="${p.fecha != null ? #temporals.format(p.fecha, 'dd/MM HH:mm') : '—'}">01/10
+									14:30</span>
+							</div>
+						</div>
+
+						<div class="mb-2">
+							<span class="order-price"
+								th:text="${p.total != null ? '$' + #numbers.formatDecimal(p.total, 1, 'COMMA', 2, 'POINT') : '$0.00'}">
+								$70.00
+							</span>
+						</div>
+
+						<div class="order-actions d-grid gap-2 mt-3 px-2 pb-3">
+							<!-- Ver detalle: TODOS los roles que pueden ver pedidos -->
+							<a th:href="@{/pedido/{id}(id=${p.idPedido})}" class="btn btn-outline-ink">
+								<i class="bi bi-eye me-2"></i> Ver Detalles
+							</a>
+
+							<!-- Editar: solo ADMIN, CAJERO, MESERO -->
+							<a th:href="@{/pedido/crear(id=${p.idPedido})}" class="btn btn-brand"
+								sec:authorize="hasAnyRole('ROLE_ADMIN','ROLE_CAJERO','ROLE_MESERO')">
+								<i class="bi bi-pencil-square me-2"></i> Editar Pedido
+							</a>
+						</div>
+					</div>
+				</article>
+			</div>
+
+			<!-- Empty state -->
+			<div class="col-12" th:if="${pedidoLista == null or #lists.isEmpty(pedidoLista)}">
+				<div class="empty text-center">
+					<div class="mb-2">
+						<i class="bi bi-inbox fs-1 text-muted"></i>
+					</div>
+					<p class="mb-3 text-muted">Lo sentimos, ¡no hay pedidos disponibles en este momento!</p>
+
+					<!-- Crear solo para ADMIN/CAJERO/MESERO -->
+					<a th:href="@{/pedido/crear}" class="btn btn-brand"
+						sec:authorize="hasAnyRole('ROLE_ADMIN','ROLE_CAJERO','ROLE_MESERO')">
+						<i class="bi bi-plus-circle me-2"></i> Crear el primero
+					</a>
+				</div>
+			</div>
+		</section>
+	</div>
+
+	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

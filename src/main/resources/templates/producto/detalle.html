@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Detalle del Producto</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg: #fff7ef;         /* fondo cálido */
+      --card: #ffffff;       /* tarjeta */
+      --accent: #ff6b2c;     /* naranja principal */
+      --accent-2:#ff9800;    /* naranja secundario */
+      --text: #2f2a28;       /* texto oscuro */
+      --muted:#8b7f79;       /* texto tenue */
+      --success:#43a047;     /* verde precio */
+      --ring: rgba(255,107,44,.25);
+    }
+    * { box-sizing: border-box; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", system-ui, Roboto, Arial;
+    }
+
+    /* Header sencillo, sin degradado */
+    .header {
+      background: var(--accent);
+      color: #fff;
+      padding: 28px 0;
+      text-align: center;
+      letter-spacing: .3px;
+    }
+
+    /* Wrapper */
+    .wrap {
+      max-width: 980px;
+      margin: 38px auto;
+      padding: 0 16px;
+    }
+
+    /* Tarjeta principal */
+    .dish-card {
+      background: var(--card);
+      border-radius: 18px;
+      box-shadow: 0 16px 40px rgba(0,0,0,.08);
+      border: 1px solid rgba(0,0,0,.04);
+      overflow: hidden;
+    }
+
+    .dish-media {
+      position: relative;
+      height: 100%;
+      min-height: 320px;
+      background: #fff;
+    }
+    .dish-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* Badge de precio sobre la imagen */
+    .price-badge {
+      position: absolute;
+      right: 16px;
+      bottom: 16px;
+      background: #fff;
+      color: var(--success);
+      border: 2px solid var(--success);
+      font-weight: 700;
+      padding: 10px 14px;
+      border-radius: 999px;
+      box-shadow: 0 8px 24px rgba(0,0,0,.12);
+    }
+
+    .dish-body {
+      padding: 22px 22px 24px 22px;
+    }
+    .dish-title {
+      font-weight: 800;
+      font-size: 1.5rem;
+      margin: 0 0 8px 0;
+      line-height: 1.2;
+    }
+    .dish-desc {
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    /* Etiquetas */
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: .92rem;
+      background: #fff2e3;
+      color: #b45309;
+      border: 1px solid #ffd9b0;
+    }
+
+    /* Lista de propiedades */
+    .prop-list {
+      margin: 18px 0 8px;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(2,minmax(0,1fr));
+      gap: 10px 16px;
+    }
+    .prop-list li {
+      background: #faf7f4;
+      border: 1px dashed rgba(0,0,0,.08);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: .95rem;
+    }
+    .prop-list b { color: #5b514c; }
+
+    /* Botones */
+    .btn-primary {
+      background: var(--accent-2);
+      border: none;
+      font-weight: 700;
+      border-radius: 999px;
+      padding: 10px 16px;
+      box-shadow: 0 6px 18px var(--ring);
+    }
+    .btn-primary:hover { background: #e68900; }
+
+    .btn-outline {
+      border-radius: 999px;
+      border: 1px solid rgba(0,0,0,.1);
+      background: #fff;
+      font-weight: 600;
+    }
+    .btn-outline:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: #fff;
+    }
+
+    /* Responsive */
+    @media (min-width: 992px){
+      .grid-2 {
+        display: grid;
+        grid-template-columns: 1.1fr 1fr; /* imagen un poco más amplia */
+      }
+      .dish-media { min-height: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <h1 class="h3 fw-semibold mb-0">Detalle del Producto</h1>
+  </header>
+
+  <main class="wrap">
+    <section class="dish-card grid-2">
+      <!-- Columna imagen -->
+      <figure class="dish-media">
+        <!-- Igual que en la lista: si hay fotoProducto, la servimos desde /{archivo}, si no, foto.png -->
+        <img
+          th:if="${producto.fotoProducto != null}"
+          th:src="@{'/' + ${producto.fotoProducto}}"
+          alt="Foto del Producto"
+          onerror="this.onerror=null;this.src='/images/foto.png'">
+
+        <img
+          th:if="${producto.fotoProducto == null}"
+          src="/images/foto.png"
+          alt="Foto del Producto">
+
+        <div class="price-badge">
+          $<span th:text="${producto.precio}">0.00</span>
+        </div>
+      </figure>
+
+      <!-- Columna info -->
+      <div class="dish-body">
+        <!-- Título y tipo -->
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+          <h2 class="dish-title" th:text="${producto.nombre}">Nombre del producto</h2>
+          <span class="chip">
+            <i class="bi bi-tag"></i>
+            Tipo:
+            <span th:switch="${producto.tipo}">
+              <span th:case="1">Bebida</span>
+              <span th:case="2">Comida</span>
+              <span th:case="3">Postre</span>
+              <span th:case="*" th:text="${producto.tipo}">Otro</span>
+            </span>
+          </span>
+        </div>
+
+        <!-- Descripción -->
+        <p class="dish-desc" th:text="${producto.descripcion}">
+          Descripción del producto…
+        </p>
+
+        <!-- Propiedades (ID, Precio, Tipo) -->
+        <ul class="prop-list">
+          <li><b>ID:</b> <span th:text="${producto.id}">1</span></li>
+          <li><b>Precio:</b> $<span th:text="${producto.precio}">0.00</span></li>
+          <li>
+            <b>Tipo:</b>
+            <span th:switch="${producto.tipo}">
+              <span th:case="1">Bebida</span>
+              <span th:case="2">Comida</span>
+              <span th:case="3">Postre</span>
+              <span th:case="*" th:text="${producto.tipo}">Otro</span>
+            </span>
+          </li>
+          <li><b>Disponibilidad:</b> Inmediata</li>
+        </ul>
+
+        <!-- Acciones -->
+        <div class="d-flex gap-2 mt-3">
+          <a th:href="@{/productos}" class="btn btn-outline">
+            <i class="bi bi-arrow-left"></i> Volver al menú
+          </a>
+          <a th:href="@{/productos}" class="btn btn-primary">
+            <i class="bi bi-bag-plus"></i> Ordenar similar
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

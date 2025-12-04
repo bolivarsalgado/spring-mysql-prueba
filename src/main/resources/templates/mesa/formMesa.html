@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+
+<head th:replace="~{fragments/_layout :: head('Formulario Mesa — Proyecto')}"></head>
+
+<body>
+  <!-- HEADER -->
+  <header th:replace="~{fragments/_layout :: header('mesas')}"></header>
+
+  <!-- Estilos específicos para el formulario de Mesas -->
+  <style>
+    :root {
+      --mesa-brand-a: #ff6b35;   /* naranja intenso */
+      --mesa-brand-b: #ff9f43;   /* naranja suave */
+      --mesa-paper: #fff7ec;
+      --mesa-card: #ffffff;
+      --mesa-line: #f1d0b5;
+      --mesa-ink: #2b2622;
+      --mesa-muted: #6b7280;
+    }
+
+    body {
+      background: var(--mesa-paper);
+      color: var(--mesa-ink);
+    }
+
+    .mesa-form-wrap {
+      max-width: 640px;
+      margin: 40px auto 60px;
+      padding: 0 16px;
+    }
+
+    .mesa-card {
+      background: var(--mesa-card);
+      border-radius: 18px;
+      border: 1px solid var(--mesa-line);
+      box-shadow: 0 10px 32px rgba(200, 120, 40, .18);
+      overflow: hidden;
+    }
+
+    .mesa-card-header {
+      background: linear-gradient(120deg, var(--mesa-brand-a), var(--mesa-brand-b));
+      color: #fff;
+      padding: 16px 20px;
+      text-align: center;
+    }
+
+    .mesa-card-header h4 {
+      margin: 0;
+      font-weight: 800;
+      letter-spacing: .3px;
+    }
+
+    .mesa-card-body {
+      padding: 20px 22px 22px;
+    }
+
+    .mesa-subtext {
+      font-size: .9rem;
+      color: var(--mesa-muted);
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+
+    .mesa-label {
+      font-weight: 600;
+      color: #8a4b1f;
+    }
+
+    .mesa-card .form-control {
+      border-radius: 12px;
+      border: 1px solid var(--mesa-line);
+      height: calc(3rem + 2px);
+    }
+
+    .mesa-card .form-control:focus {
+      border-color: #ffb88a;
+      box-shadow: 0 0 0 .18rem rgba(255, 126, 69, .18);
+    }
+
+    .mesa-actions {
+      display: flex;
+      justify-content: space-between;
+      gap: .75rem;
+      margin-top: 1.5rem;
+    }
+
+    .mesa-btn-cancel {
+      border-radius: 999px;
+      border: 1px solid #f1d0b5;
+      background: #fff;
+      color: var(--mesa-ink);
+      font-weight: 600;
+      padding: .45rem 1.4rem;
+    }
+
+    .mesa-btn-cancel:hover {
+      background: #fff2e4;
+      color: var(--mesa-ink);
+    }
+
+    .mesa-btn-save {
+      border-radius: 999px;
+      background: linear-gradient(120deg, var(--mesa-brand-a), var(--mesa-brand-b));
+      border: none;
+      color: #fff;
+      font-weight: 700;
+      padding: .45rem 1.6rem;
+      box-shadow: 0 8px 20px rgba(255, 143, 59, .35);
+    }
+
+    .mesa-btn-save:hover {
+      filter: brightness(.96);
+      color: #fff;
+    }
+
+    @media (max-width: 576px) {
+      .mesa-actions {
+        flex-direction: column-reverse;
+        align-items: stretch;
+      }
+
+      .mesa-btn-cancel,
+      .mesa-btn-save {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+  </style>
+
+  <main class="mesa-form-wrap">
+    <div class="mesa-card">
+      <div class="mesa-card-header">
+        <h4 th:text="${mesa.idMesa != null} ? 'Editar Mesa' : 'Nueva Mesa'"></h4>
+      </div>
+
+      <div class="mesa-card-body">
+        <p class="mesa-subtext">
+          Define la ubicación y capacidad de la mesa para organizar mejor el área de servicio.
+        </p>
+
+        <form th:action="@{/mesa/guardar}" th:object="${mesa}" method="post">
+
+          <input type="hidden" th:field="*{idMesa}" />
+
+          <div class="mb-3">
+            <label class="form-label mesa-label">Ubicación</label>
+            <input type="text"
+                   th:field="*{ubicacion}"
+                   class="form-control"
+                   placeholder="Ej. Terraza, Zona A, Ventana"
+                   required>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label mesa-label">Capacidad</label>
+            <input type="number"
+                   th:field="*{capacidad}"
+                   class="form-control"
+                   placeholder="Ej. 4, 6, 8"
+                   min="1"
+                   required>
+          </div>
+
+          <div class="mesa-actions">
+            <a href="/mesas" class="btn mesa-btn-cancel">
+              <i class="bi bi-arrow-left"></i> Volver
+            </a>
+            <button type="submit" class="btn mesa-btn-save">
+              <i class="bi bi-save"></i> Guardar
+            </button>
+          </div>
+
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer th:replace="~{fragments/_layout :: footer('Bolívar Salgado','bolivar@correo.com','Proyecto Mesas')}"></footer>
+</body>
+</html>

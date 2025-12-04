@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:insert="~{fragments/_layout :: head('Crear/Editar Cliente')}"></head>
+<body>
+
+<header th:insert="~{fragments/_layout :: header('clientes')}"></header>
+
+<style>
+  :root{
+    --topbar:#ff6b35;
+    --bg-page:#fff7ec;
+    --card-bg:#ffffff;
+    --card-border:rgba(0,0,0,.06);
+    --accent:#16a085;
+    --accent-hover:#13856c;
+    --muted:#6c757d;
+  }
+
+  body{
+    background:var(--bg-page);
+    color:#333;
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,"Noto Sans","Apple Color Emoji","Segoe UI Emoji","Segoe UI Symbol";
+  }
+
+  /* Encabezado tipo banda de color (como el menú) */
+  .hero-card{
+    background: linear-gradient(135deg,#ff7a3c,#ff4f5a);
+    border-radius: 18px;
+    box-shadow:0 18px 45px rgba(0,0,0,.18);
+  }
+  .hero-card .card-body{
+    padding:1.25rem 1.5rem;
+  }
+  .hero-title{
+    font-size:1.35rem;
+    font-weight:700;
+  }
+  .hero-sub{
+    font-size:.9rem;
+    color:rgba(255,255,255,.9);
+  }
+
+  /* Tarjeta principal del formulario, tipo “card grande” */
+  .card-main{
+    border-radius: 22px;
+    border:1px solid var(--card-border);
+    box-shadow:0 18px 45px rgba(0,0,0,.12);
+  }
+
+  /* Botones tipo pill */
+  .btn-pill{
+    border-radius:999px !important;
+    padding:.45rem 1.2rem;
+    display:inline-flex;
+    align-items:center;
+    gap:.35rem;
+    font-size:.9rem;
+  }
+
+  .btn-guardar{
+    background:var(--accent);
+    border-color:var(--accent);
+    color:#fff;
+  }
+  .btn-guardar:hover{
+    background:var(--accent-hover);
+    border-color:var(--accent-hover);
+    color:#fff;
+  }
+
+  .btn-cancelar{
+    background:#fff;
+    border-color:rgba(0,0,0,.08);
+    color:#495057;
+  }
+  .btn-cancelar:hover{
+    background:#f8f9fa;
+    color:#343a40;
+  }
+
+  .form-label.fw-semibold{
+    font-size:.9rem;
+  }
+  .input-group-text{
+    background:#f8f9fa;
+  }
+
+  .alert{
+    border-radius:14px;
+  }
+</style>
+
+<main class="container py-4" style="max-width: 960px;">
+
+  <!-- ENCABEZADO -->
+  <div class="mb-4">
+    <div class="card border-0 hero-card">
+      <div class="card-body d-flex justify-content-between align-items-center text-light">
+        <div>
+          <h1 class="hero-title mb-1"
+              th:text="${modo}=='delete' ? 'Eliminar cliente' : (${cliente?.id} != null ? 'Editar cliente' : 'Crear cliente')">
+            Crear cliente
+          </h1>
+          <p class="hero-sub mb-0"
+             th:text="${modo}=='delete' ? 'Revisa los datos antes de confirmar la eliminación.' :
+                                         (${cliente?.id} != null ? 'Actualiza la información del cliente.' :
+                                                                   'Registra un nuevo cliente en el sistema.')">
+            Registra un nuevo cliente en el sistema.
+          </p>
+        </div>
+        <a class="btn btn-outline-light btn-sm btn-pill" th:href="@{/lista}">
+          <i class="bi bi-arrow-left-short"></i> Volver a la lista
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ALERTAS -->
+  <div th:if="${param.err}" class="alert alert-danger alert-dismissible fade show" role="alert">
+    <span th:text="${param.err}">Error</span>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+  </div>
+  <div th:if="${param.ok}" class="alert alert-success alert-dismissible fade show" role="alert">
+    <span th:text="${param.ok}">OK</span>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+  </div>
+
+  <!-- Aviso en modo eliminar -->
+  <div th:if="${modo}=='delete'" class="alert alert-warning d-flex align-items-center" role="alert">
+    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+    <div>
+      Vas a <strong>eliminar</strong> este cliente. Revisa los datos y confirma con el botón rojo.
+    </div>
+  </div>
+
+  <!-- CARD PRINCIPAL DEL FORMULARIO -->
+  <div class="card shadow-sm border-0 card-main"
+       th:classappend="${modo}=='delete' ? ' border-top border-top-danger' : ' border-top border-top-primary'">
+    <div class="card-body">
+
+      <!-- Formulario -->
+      <form th:action="${modo}=='delete' ? @{/eliminar} : @{/guardar}"
+            th:object="${cliente}" method="post" enctype="multipart/form-data">
+
+        <!-- ID oculto (requerido para editar/eliminar) -->
+        <input type="hidden" th:field="*{id}"/>
+
+        <!-- Cuando estamos editando, pedimos volver a la lista al guardar -->
+        <input type="hidden" name="redirectTo" value="lista" th:if="${modo}=='edit'"/>
+
+        <!-- DATOS DEL CLIENTE -->
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Nombre</label>
+            <input type="text"
+                   class="form-control"
+                   th:field="*{nombre}"
+                   placeholder="Nombre"
+                   required
+                   th:attr="disabled=${modo}=='delete' ? 'disabled' : null"/>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Apellidos</label>
+            <input type="text"
+                   class="form-control"
+                   th:field="*{apellidos}"
+                   placeholder="Apellidos"
+                   required
+                   th:attr="disabled=${modo}=='delete' ? 'disabled' : null"/>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Email</label>
+            <input type="email"
+                   class="form-control"
+                   th:field="*{email}"
+                   placeholder="correo@ejemplo.com"
+                   th:attr="disabled=${modo}=='delete' ? 'disabled' : null"/>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Teléfono</label>
+            <input type="text"
+                   class="form-control"
+                   th:field="*{telefono}"
+                   placeholder="555-555-5555"
+                   th:attr="disabled=${modo}=='delete' ? 'disabled' : null"/>
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Crédito</label>
+            <div class="input-group">
+              <span class="input-group-text">$</span>
+              <input type="number"
+                     class="form-control"
+                     step="0.01" min="0"
+                     th:field="*{credito}"
+                     placeholder="0.00"
+                     th:attr="disabled=${modo}=='delete' ? 'disabled' : null"/>
+            </div>
+          </div>
+
+          <!-- Destacado como Switch (0/1): hidden + switch -->
+          <div class="col-md-4 d-flex flex-column justify-content-end">
+            <label class="form-label fw-semibold mb-1">Destacado</label>
+            <!-- Enviar 0 si NO se marca (solo en crear/editar) -->
+            <input th:if="${modo}!='delete'" type="hidden" name="destacado" value="0"/>
+
+            <div class="form-check form-switch">
+              <input type="checkbox"
+                     class="form-check-input"
+                     th:field="*{destacado}"
+                     value="1"
+                     th:checked="*{destacado == 1}"
+                     th:attr="disabled=${modo}=='delete' ? 'disabled' : null"/>
+              <label class="form-check-label" for="destacado">¿Cliente destacado?</label>
+            </div>
+          </div>
+        </div>
+
+        <hr class="my-4"/>
+
+        <!-- CARGA DE IMAGEN (solo crear/editar) -->
+        <div class="row g-3 align-items-start">
+          <div class="col-md-6" th:if="${modo}!='delete'">
+            <label class="form-label fw-semibold">Foto del cliente</label>
+            <input type="file" name="archivo" accept="image/*" class="form-control"/>
+            <small class="text-muted">
+              Formatos recomendados: JPG, PNG. Tamaño moderado.
+            </small>
+          </div>
+
+          <!-- Previsualización SOLO cuando NO es creación (es decir, si ya existe el cliente) -->
+          <div class="col-md-6"
+               th:if="${cliente?.id} != null">
+            <label class="form-label fw-semibold d-block">Imagen actual</label>
+            <th:block th:with="
+                raw=${cliente.fotocliente},
+                file=${#strings.isEmpty(raw) ? 'default.png' : (#strings.contains(raw,'.') ? raw : raw + '.png')}
+            ">
+              <div class="p-2 bg-light border rounded d-inline-block">
+                <img class="img-fluid rounded"
+                     style="max-width: 240px; height:auto;"
+                     th:src="@{/images/cliente/{img}(img=${file})}"
+                     th:alt="${'Foto de ' + (cliente.nombre != null ? cliente.nombre : '') + ' ' + (cliente.apellidos != null ? cliente.apellidos : '')}"
+                     onerror="this.onerror=null;this.src='/images/cliente/default.png'">
+              </div>
+            </th:block>
+          </div>
+        </div>
+
+        <hr class="my-4"/>
+
+        <!-- BOTONERA -->
+        <div class="d-flex gap-2 justify-content-end flex-wrap">
+          <!-- Volver / Cancelar -->
+          <a class="btn btn-pill btn-cancelar" th:href="@{/lista}">
+            <i class="bi bi-arrow-left-short"></i> Cancelar
+          </a>
+
+          <!-- Guardar (crear/editar) -->
+          <button th:if="${modo}!='delete'"
+                  type="submit"
+                  class="btn btn-pill btn-guardar">
+            <i class="bi bi-save"></i> Guardar
+          </button>
+
+          <!-- Eliminar definitivo (modo delete) -->
+          <button th:if="${modo}=='delete'"
+                  type="submit"
+                  class="btn btn-danger btn-pill"
+                  onclick="return confirm('¿Eliminar definitivamente este cliente?');">
+            <i class="bi bi-trash3"></i> Eliminar definitivamente
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+</main>
+
+<footer th:insert="~{fragments/_layout :: footer('Bolívar Salgado','bolivar@ejemplo.com','4°A')}"></footer>
+
+</body>
+</html>

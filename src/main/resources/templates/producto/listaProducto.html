@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+  <!-- HEAD desde el layout -->
+  <head th:replace="fragments/_layout :: head('Menú de Comida — Proyecto')"></head>
+
+  <body>
+    <!-- HEADER con la sección activa -->
+    <div th:replace="fragments/_layout :: header('productos')"></div>
+
+    <!-- Estilos específicos de esta vista -->
+    <style>
+      :root{
+        --bg:#fff8f0; --header:#ff5722; --card:#fff; --border:#ffe0b2;
+        --title:#e64a19; --price:#43a047; --btn:#ff9800; --btn-h:#e68900; --muted:#7b716c;
+      }
+      body{background:var(--bg);color:#333;font-family:"Segoe UI",system-ui,Roboto,Arial}
+      .header{background:var(--header);color:#fff;padding:32px 0;text-align:center}
+      .shell{background:var(--card);border-radius:14px;box-shadow:0 10px 28px rgba(0,0,0,.1);padding:18px;margin-top:-24px;border:1px solid rgba(0,0,0,.03)}
+      .toolbar{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:14px}
+      .toolbar .form-control{border-radius:999px}
+      .chip{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;font-size:.9rem;border:1px solid var(--border);background:#fff2e3;color:#b45309}
+      .product-card{border-radius:16px;border:1px solid var(--border);overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.08);transition:transform .18s,box-shadow .18s;height:100%;display:flex;flex-direction:column}
+      .product-card:hover{transform:translateY(-5px);box-shadow:0 12px 28px rgba(255,87,34,.25)}
+      .product-card .media{position:relative;width:100%;height:180px;background:#fff}
+      .product-card img{width:100%;height:100%;object-fit:cover}
+      .price-badge{position:absolute;right:12px;top:12px;background:#fff;color:var(--price);border:2px solid var(--price);padding:6px 10px;border-radius:999px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.12)}
+      .card-body{padding:14px 14px 16px 14px;display:flex;flex-direction:column;gap:10px}
+      .card-title{color:var(--title);font-weight:700;margin:0;font-size:1.05rem}
+      .meta{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:.92rem}
+      .btn-primary{background:var(--btn);border:none;font-weight:600;border-radius:999px}
+      .btn-primary:hover{background:var(--btn-h)}
+    </style>
+
+    <!-- Hero local -->
+    <header class="header">
+      <h1 class="h2 fw-semibold mb-0">Menú de Comida</h1>
+    </header>
+
+    <!-- Contenido -->
+    <div class="container shell">
+
+      <!-- Alertas -->
+      <div th:if="${ok}" class="alert alert-success" th:text="${ok}"></div>
+      <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+      <!-- Toolbar con formularios de búsqueda -->
+      <div class="toolbar flex-column gap-3">
+        <div class="d-flex flex-wrap gap-2 w-100 justify-content-between">
+          <div class="d-flex flex-wrap gap-2">
+            <!-- Buscar por tipo -->
+            <form th:action="@{/productos/buscar/tipo}" method="get" class="d-flex gap-2">
+              <input type="number" class="form-control" name="tipo" placeholder="Tipo (ej. 1=Bebida)" th:value="${filtroTipo}">
+              <button class="btn btn-outline-primary" type="submit"><i class="bi bi-funnel"></i></button>
+            </form>
+
+            <!-- Buscar por nombre -->
+            <form th:action="@{/productos/buscar/nombre}" method="get" class="d-flex gap-2">
+              <input type="search" class="form-control" name="q" placeholder="Nombre contiene…"
+                     th:value="${filtroNombre}">
+              <button class="btn btn-outline-success" type="submit" title="Buscar por nombre">
+                <i class="bi bi-search"></i>
+              </button>
+            </form>
+
+            <!-- Precio mayor o igual -->
+            <form th:action="@{/productos/buscar/precio-mayor}" method="get" class="d-flex gap-2">
+              <input type="number" step="0.01" class="form-control" name="min" placeholder="Precio ≥"
+                     th:value="${filtroMin}">
+              <button class="btn btn-outline-warning" type="submit" title="Precio mínimo">
+                <i class="bi bi-arrow-up"></i>
+              </button>
+            </form>
+
+            <!-- Precio menor o igual -->
+            <form th:action="@{/productos/buscar/precio-menor}" method="get" class="d-flex gap-2">
+              <input type="number" step="0.01" class="form-control" name="max" placeholder="Precio ≤"
+                     th:value="${filtroMax}">
+              <button class="btn btn-outline-danger" type="submit" title="Precio máximo">
+                <i class="bi bi-arrow-down"></i>
+              </button>
+            </form>
+          </div>
+
+          <div class="d-flex gap-2">
+            <a th:href="@{/productos}" class="btn btn-outline-secondary" title="Limpiar filtros">
+              <i class="bi bi-x-circle"></i> Limpiar
+            </a>
+            <a th:href="@{/productos/nuevo}" class="btn btn-success">
+              <i class="bi bi-plus-circle"></i> Agregar producto
+            </a>
+          </div>
+        </div>
+
+        <!-- Chips de filtros activos -->
+        <div class="d-flex flex-wrap gap-2">
+          <span class="chip" th:if="${filtroTipo}">
+            <i class="bi bi-tag"></i> Tipo: <strong th:text="${filtroTipo}"></strong>
+          </span>
+          <span class="chip" th:if="${filtroNombre}">
+            <i class="bi bi-search"></i> Nombre: <strong th:text="${filtroNombre}"></strong>
+          </span>
+          <span class="chip" th:if="${filtroMin}">
+            <i class="bi bi-arrow-up"></i> Min: <strong th:text="${#numbers.formatDecimal(filtroMin,1,2)}"></strong>
+          </span>
+          <span class="chip" th:if="${filtroMax}">
+            <i class="bi bi-arrow-down"></i> Max: <strong th:text="${#numbers.formatDecimal(filtroMax,1,2)}"></strong>
+          </span>
+        </div>
+      </div>
+
+      <!-- Grid de productos -->
+      <div class="row g-4">
+        <div class="col-12 col-sm-6 col-lg-4" th:each="producto : ${productoLista}">
+          <article class="product-card">
+            <div class="media">
+              <!-- Imagen: si tiene archivo en BD usamos /{nombreArchivo}; si no, foto.png -->
+              <img
+                th:if="${producto.fotoProducto != null}"
+                th:src="@{'/' + ${producto.fotoProducto}}"
+                alt="Foto del producto"
+                onerror="this.onerror=null;this.src='/images/foto.png'">
+
+              <img
+                th:if="${producto.fotoProducto == null}"
+                src="/images/foto.png"
+                alt="Foto del producto">
+
+              <div class="price-badge">
+                $<span th:text="${producto.precio}">0.00</span>
+              </div>
+            </div>
+
+            <div class="card-body text-center">
+              <h5 class="card-title" th:text="${producto.nombre}">Nombre</h5>
+
+              <div class="meta">
+                <span class="chip">
+                  <i class="bi bi-tag"></i>
+                  <span th:switch="${producto.tipo}">
+                    <span th:case="1">Bebida</span>
+                    <span th:case="2">Comida</span>
+                    <span th:case="3">Postre</span>
+                    <span th:case="*" th:text="${producto.tipo}">Otro</span>
+                  </span>
+                </span>
+              </div>
+
+              <div class="mt-1">
+                <a th:href="@{/productos/{id}(id=${producto.id})}" class="btn btn-primary btn-sm px-3">
+                  Ver Detalles <i class="bi bi-chevron-right ms-1"></i>
+                </a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <div th:replace="fragments/_layout :: footer('Bolívar Salgado','bolivar@ejemplo.com','4°A')"></div>
+  </body>
+</html>

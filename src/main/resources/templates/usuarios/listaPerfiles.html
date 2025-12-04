@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/_layout :: head('Perfiles')}"></head>
+<body class="bg-body-tertiary">
+<header th:replace="~{fragments/_layout :: header('perfiles')}"></header>
+
+<main class="container py-4" style="max-width: 1080px;">
+  <!-- Hero / Toolbar -->
+  <section class="page-hero bg-white border rounded-3 p-3 mb-3 shadow-sm">
+    <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+      <div>
+        <h1 class="h4 mb-1 d-flex align-items-center gap-2">
+          <i class="bi bi-people-fill"></i> Lista de Perfiles
+        </h1>
+        <p class="text-secondary mb-0">Administra los perfiles disponibles en el sistema.</p>
+      </div>
+      <div class="d-flex gap-2">
+        <a th:href="@{/perfiles/crear}" class="btn btn-primary">
+          <i class="bi bi-plus-lg me-1"></i> Nuevo Perfil
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Filtros -->
+  <section class="bg-white border rounded-3 p-3 mb-3 shadow-sm">
+    <form class="row g-2 align-items-center" th:action="@{/perfiles}" method="get">
+      <div class="col-12 col-md-6">
+        <label class="form-label mb-1">Buscar por nombre</label>
+        <div class="input-group">
+          <span class="input-group-text"><i class="bi bi-search"></i></span>
+          <input name="q" class="form-control" type="text" placeholder="Ej. Administrador"
+                 th:value="${param.q}">
+        </div>
+      </div>
+      <div class="col-12 col-md-3">
+        <label class="form-label d-none d-md-block mb-1">&nbsp;</label>
+        <button class="btn btn-outline-primary w-100" type="submit">
+          <i class="bi bi-funnel me-1"></i> Filtrar
+        </button>
+      </div>
+      <div class="col-12 col-md-3">
+        <label class="form-label d-none d-md-block mb-1">&nbsp;</label>
+        <a th:href="@{/perfiles}" class="btn btn-outline-secondary w-100">
+          <i class="bi bi-x-circle me-1"></i> Limpiar
+        </a>
+      </div>
+    </form>
+  </section>
+
+  <!-- Lista -->
+  <section class="bg-white border rounded-3 p-0 shadow-sm">
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead class="table-light">
+          <tr class="text-secondary">
+            <th style="width:120px;">ID</th>
+            <th>Nombre</th>
+            <th style="width:200px;" class="text-end">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- Estado vacío (null-safe) -->
+          <tr th:if="${perfiles == null or #lists.isEmpty(perfiles)}">
+            <td colspan="3" class="text-center py-5">
+              <div class="text-secondary">
+                <i class="bi bi-inbox fs-3 d-block mb-2"></i>
+                No hay perfiles registrados actualmente.
+              </div>
+              <div class="mt-3">
+                <a th:href="@{/perfiles/crear}" class="btn btn-primary">
+                  <i class="bi bi-plus-lg me-1"></i> Crear el primero
+                </a>
+              </div>
+            </td>
+          </tr>
+
+          <!-- Filas -->
+          <tr th:each="p : ${perfiles}">
+            <td><span class="badge text-bg-light border" th:text="${p.id}">1</span></td>
+            <td class="fw-semibold" th:text="${p.nombre}">Administrador</td>
+            <td class="text-end">
+              <div class="d-inline-flex gap-2">
+                <!-- Opción GET (rápida) -->
+                <a th:href="@{'/perfiles/eliminar/' + ${p.id}}"
+                   class="btn btn-outline-danger btn-sm"
+                   onclick="return confirm('¿Seguro que deseas eliminar este perfil?');">
+                  <i class="bi bi-trash3"></i>
+                  <span class="d-none d-sm-inline ps-1">Eliminar</span>
+                </a>
+
+                <!-- Opción POST (recomendada si usas CSRF)
+                <form th:action="@{'/perfiles/eliminar/' + ${p.id}}" method="post"
+                      onsubmit="return confirm('¿Seguro que deseas eliminar este perfil?');">
+                  <input type="hidden" name="_method" value="delete"/>
+                  <button type="submit" class="btn btn-outline-danger btn-sm">
+                    <i class="bi bi-trash3"></i>
+                    <span class="d-none d-sm-inline ps-1">Eliminar</span>
+                  </button>
+                </form>
+                -->
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pie con contador (null-safe) -->
+    <div class="border-top p-3 d-flex justify-content-between align-items-center">
+      <small class="text-secondary">
+        <i class="bi bi-collection me-1"></i>
+        <span th:text="${perfiles != null ? #lists.size(perfiles) : 0} + ' perfiles encontrados'">0 perfiles encontrados</span>
+        <span th:if="${param.q != null and param.q != ''}">
+          (filtro: <strong th:text="${param.q}">q</strong>)
+        </span>
+      </small>
+      <a th:href="@{/}" class="btn btn-outline-primary btn-sm">
+        <i class="bi bi-arrow-left"></i><span class="ps-1">Volver al inicio</span>
+      </a>
+    </div>
+  </section>
+</main>
+
+<footer th:replace="~{fragments/_layout :: footer('Bolívar Salgado','bolivar@ejemplo.com','4°A')}"></footer>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Estilo fino local -->
+<style>
+  .page-hero { border:1px solid rgba(0,0,0,.06); }
+  .table td, .table th { vertical-align: middle; }
+</style>
+</body>
+</html>

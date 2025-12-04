@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/_layout :: head('Empleado')}"></head>
+<body>
+<header th:replace="~{fragments/_layout :: header('empleados')}"></header>
+
+<!-- 🎨 ESTILOS NARANJA -->
+<style>
+  :root{
+    --brand-a:#ff6b35;   /* naranja intenso */
+    --brand-b:#ff9f43;   /* naranja suave  */
+    --paper:#fff7ec;
+    --ink:#2b2622;
+    --muted:#6c757d;
+    --line:#f3c39e;
+    --radius:16px;
+  }
+
+  body{
+    background:var(--paper);
+    color:var(--ink);
+  }
+
+  .card-orange{
+    border-radius:var(--radius);
+    border:1px solid rgba(0,0,0,.05);
+    background:#ffffff;
+    box-shadow:0 10px 28px rgba(0,0,0,.10);
+    padding:1.5rem;
+  }
+
+  .title-wrap{
+    background: linear-gradient(120deg,rgba(255,107,53,.18),rgba(255,159,67,.20));
+    border-radius:var(--radius);
+    padding:1rem 1.25rem;
+    border:1px solid rgba(255,159,67,.40);
+    box-shadow:0 12px 32px rgba(200,120,40,.25);
+    margin-bottom:1.2rem;
+  }
+
+  .title-wrap h1{
+    margin:0;
+    font-weight:800;
+    display:flex;
+    align-items:center;
+    gap:.6rem;
+  }
+
+  .title-wrap h1 i{
+    background:rgba(0,0,0,.20);
+    padding:.45rem;
+    border-radius:999px;
+    color:#fff7ec;
+  }
+
+  .form-label{
+    font-weight:700;
+    color:#8a4b1f;
+  }
+
+  .form-control,
+  .form-select{
+    border-radius:10px;
+    border:1px solid #f3c39e;
+  }
+
+  .form-control:focus,
+  .form-select:focus{
+    border-color:#ff9f43;
+    box-shadow:0 0 0 .18rem rgba(255,126,69,.25);
+  }
+
+  .btn-main{
+    background: linear-gradient(120deg,var(--brand-a),var(--brand-b));
+    border:none;
+    color:#fff;
+    font-weight:700;
+    box-shadow:0 8px 20px rgba(255,126,69,.35);
+  }
+  .btn-main:hover{
+    filter:brightness(.94);
+    color:#fff;
+  }
+
+  .btn-soft{
+    border-color:#e8c0a3;
+    font-weight:600;
+  }
+  .btn-soft:hover{
+    background:#fff0e3;
+  }
+
+</style>
+
+<main class="container my-4" style="max-width: 720px;">
+
+  <!-- 🔶 TITULO BONITO -->
+  <div class="title-wrap">
+    <h1>
+      <i class="bi bi-person-badge"></i>
+      <span th:text="${empleado != null and empleado.clave != null} ? 'Editar empleado' : 'Nuevo empleado'">
+        Nuevo empleado
+      </span>
+    </h1>
+    <p class="mt-1 mb-0 text-muted">
+      Registra o actualiza la información del personal.
+    </p>
+  </div>
+
+  <!-- MENSAJES -->
+  <div th:if="${ok}" class="alert alert-success" th:text="${ok}"></div>
+  <div th:if="${err}" class="alert alert-danger" th:text="${err}"></div>
+
+  <!-- CARD -->
+  <form th:action="@{/empleado/guardar}" th:object="${empleado}" method="post" class="card-orange">
+
+    <div class="mb-3">
+      <label class="form-label">Clave</label>
+      <input type="text" class="form-control" th:field="*{clave}"
+             th:readonly="${empleado != null and empleado.clave != null}" required>
+      <div class="form-text text-muted">Identificador único del empleado.</div>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">Nombre completo</label>
+      <input type="text" class="form-control" th:field="*{nombreCompleto}" required>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">Puesto</label>
+      <select class="form-select" th:field="*{puesto}" required>
+        <option th:each="p : ${puestos}" th:value="${p}" th:text="${p}"></option>
+      </select>
+    </div>
+
+    <div class="d-flex gap-2 mt-2">
+      <button type="submit" class="btn btn-main">
+        <i class="bi bi-check2 me-1"></i> Guardar
+      </button>
+      <a th:href="@{/empleados}" class="btn btn-soft btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i> Cancelar
+      </a>
+    </div>
+
+  </form>
+
+</main>
+
+</body>
+</html>

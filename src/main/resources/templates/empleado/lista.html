@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/_layout :: head('Lista de Empleados')}"></head>
+<body>
+
+<header th:replace="~{fragments/_layout :: header('empleados')}"></header>
+
+<!-- 🎨 ESTILOS PROPIOS (tema naranja) -->
+<style>
+  :root{
+    --brand-a:#ff6b35;   /* naranja intenso */
+    --brand-b:#ff9f43;   /* naranja suave  */
+    --paper:#fff7ec;
+    --ink:#2b2622;
+    --muted:#6c757d;
+    --line:rgba(0,0,0,.08);
+    --radius-card:16px;
+  }
+
+  body{
+    background: var(--paper);
+    color: var(--ink);
+  }
+
+  .page-wrap{
+    margin-top: 1.5rem;
+    margin-bottom: 2.5rem;
+  }
+
+  /* HERO */
+  .page-hero{
+    background: linear-gradient(120deg, rgba(255,107,53,.15), rgba(255,159,67,.18));
+    border-radius: var(--radius-card);
+    padding: 1rem 1.25rem;
+    border:1px solid rgba(255,159,67,.45);
+    box-shadow: 0 10px 30px rgba(200,120,40,.25);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:1rem;
+    margin-bottom:1rem;
+  }
+  .page-hero-title{
+    display:flex;
+    align-items:center;
+    gap:.6rem;
+    margin:0;
+    font-weight:800;
+    letter-spacing:.2px;
+  }
+  .page-hero-title i{
+    background:rgba(0,0,0,.20);
+    border-radius:999px;
+    padding:.35rem;
+    color:#fff7ec;
+  }
+  .page-hero-sub{
+    margin:0;
+    font-size:.9rem;
+    color:var(--muted);
+  }
+
+  .btn-main{
+    background: linear-gradient(120deg,var(--brand-a),var(--brand-b));
+    border:none;
+    color:#fff;
+    font-weight:600;
+    box-shadow:0 8px 20px rgba(255,126,69,.35);
+  }
+  .btn-main:hover{
+    filter:brightness(.96);
+    color:#fff;
+  }
+
+  .btn-soft{
+    border-color:#f1d0b5;
+    background:#fff;
+    color:var(--ink);
+    font-weight:500;
+  }
+  .btn-soft:hover{
+    background:#fff2e4;
+    color:var(--ink);
+  }
+
+  /* Card de filtros */
+  .card-filtros{
+    border-radius: var(--radius-card);
+    border:1px solid rgba(0,0,0,.04);
+    box-shadow:0 6px 20px rgba(200,120,40,.15);
+    background:#fffdf9;
+  }
+  .card-filtros .form-label{
+    font-weight:600;
+    font-size:.9rem;
+    color:#8a4b1f;
+  }
+  .card-filtros .form-control,
+  .card-filtros .form-select{
+    border-radius:10px;
+    border:1px solid #f1d0b5;
+  }
+  .card-filtros .form-control:focus,
+  .card-filtros .form-select:focus{
+    border-color:#ffb88a;
+    box-shadow:0 0 0 .18rem rgba(255,126,69,.18);
+  }
+
+  /* Tabla */
+  .card-table{
+    border-radius: var(--radius-card);
+    border:1px solid rgba(0,0,0,.04);
+    box-shadow:0 8px 24px rgba(0,0,0,.09);
+    overflow:hidden;
+  }
+  .card-table .table thead th{
+    background:#fff4ea;
+    border-bottom:1px solid #f3d2b8;
+    text-transform:uppercase;
+    font-size:.8rem;
+    letter-spacing:.04em;
+    color:#7b4e33;
+  }
+  .card-table .table tbody tr:hover{
+    background:#fff8f1;
+  }
+
+  .badge-puesto{
+    background:#fff2e4;
+    color:#8a4b1f;
+    border-radius:999px;
+    padding:.15rem .6rem;
+    font-size:.8rem;
+    border:1px solid #f3c39e;
+  }
+
+  @media (max-width:768px){
+    .page-hero{
+      flex-direction:column;
+      align-items:flex-start;
+    }
+  }
+</style>
+
+<main class="container page-wrap">
+
+  <!-- HERO + BOTÓN PRINCIPAL -->
+  <div class="page-hero">
+    <div>
+      <h1 class="page-hero-title">
+        <i class="bi bi-people-fill"></i>
+        <span>Lista de Empleados</span>
+      </h1>
+      <p class="page-hero-sub">
+        Administra el personal, filtra por puesto y edita la información cuando sea necesario.
+      </p>
+    </div>
+    <div>
+      <a class="btn btn-main" th:href="@{/empleado/crear}">
+        <i class="bi bi-plus-lg me-1"></i> Nuevo empleado
+      </a>
+    </div>
+  </div>
+
+  <!-- ===== MENSAJE DE USUARIO Y CONTRASEÑA ===== -->
+  <div th:if="${param.user}" class="alert alert-success alert-dismissible fade show mb-3" role="alert">
+    <div>
+      <strong>Empleado guardado correctamente.</strong><br>
+      Usuario de acceso: <span class="fw-bold" th:text="${param.user}">usuario</span><br>
+      Contraseña inicial: <span class="fw-bold" th:text="${param.pass}">12345</span>
+    </div>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+  </div>
+
+  <!-- ===== FILTROS ===== -->
+  <form class="card card-filtros p-3 mb-3" method="get" th:action="@{/empleados}">
+    <div class="row g-2 align-items-end">
+      <div class="col-md-4">
+        <label class="form-label">Puesto</label>
+        <select class="form-select" name="puesto">
+          <option value="" th:selected="${puesto} == null">-- Todos --</option>
+
+          <option th:each="p : ${puestos}"
+                  th:value="${p}"
+                  th:text="${p}"
+                  th:selected="${puesto} == ${p}">
+          </option>
+        </select>
+      </div>
+
+      <div class="col-md-4">
+        <label class="form-label">Nombre del empleado</label>
+        <input type="text" class="form-control" name="q"
+               placeholder="Ej. Juan, María..."
+               th:value="${q}">
+      </div>
+
+      <div class="col-md-4 d-flex gap-2">
+        <button type="submit" class="btn btn-main flex-fill">
+          <i class="bi bi-search me-1"></i> Buscar
+        </button>
+        <a th:href="@{/empleados}" class="btn btn-soft flex-fill">
+          Limpiar
+        </a>
+      </div>
+    </div>
+  </form>
+
+  <!-- ===== TABLA ===== -->
+  <div class="card card-table">
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead>
+          <tr>
+            <th style="width:150px;">Clave</th>
+            <th>Nombre completo</th>
+            <th>Puesto</th>
+            <th style="width:150px;" class="text-end">Acciones</th>
+          </tr>
+          </thead>
+
+          <tbody>
+          <!-- Filas -->
+          <tr th:each="e : ${empleados}">
+            <td class="text-muted" th:text="${e.clave}">E001</td>
+            <td th:text="${e.nombreCompleto}">Nombre Apellido</td>
+            <td>
+              <span class="badge-puesto" th:text="${e.puesto}">RECEPCIONISTA</span>
+            </td>
+            <td class="text-end">
+              <!-- Editar -->
+              <a class="btn btn-sm btn-soft me-1"
+                 th:href="@{/empleado/editar/{clave}(clave=${e.clave})}"
+                 title="Editar">
+                <i class="bi bi-pencil-square"></i>
+              </a>
+
+              <!-- Eliminar -->
+              <a class="btn btn-sm btn-outline-danger"
+                 th:href="@{/empleado/eliminar/{clave}(clave=${e.clave})}"
+                 onclick="return confirm('¿Seguro que deseas eliminar este empleado?');"
+                 title="Eliminar">
+                <i class="bi bi-trash"></i>
+              </a>
+            </td>
+          </tr>
+
+          <!-- Vacío -->
+          <tr th:if="${#lists.isEmpty(empleados)}">
+            <td colspan="4" class="text-center text-muted py-4">
+              <i class="bi bi-people me-1"></i> No hay empleados registrados.
+            </td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{fragments/_layout :: footer('Bolívar Salgado','bolivar@correo.com','Grupo A')}"></footer>
+</body>
+</html>

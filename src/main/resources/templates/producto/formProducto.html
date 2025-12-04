@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Agregar Producto</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg:#fff8f0; --header:#ff5722; --card:#fff; --border:#ffe0b2;
+      --title:#e64a19; --price:#43a047; --btn:#ff9800; --btn-h:#e68900; --muted:#7b716c;
+    }
+    body { background: var(--bg); color:#333; font-family:"Segoe UI",system-ui,Roboto,Arial }
+    .header { background:var(--header); color:#fff; padding:28px 0; text-align:center }
+    .shell { background:var(--card); border-radius:14px; box-shadow:0 10px 28px rgba(0,0,0,.1);
+             padding:18px; margin-top:-24px; border:1px solid rgba(0,0,0,.03) }
+    .btn-primary { background:var(--btn); border:none; font-weight:600; border-radius:999px }
+    .btn-primary:hover { background:var(--btn-h) }
+    .chip { display:inline-flex; align-items:center; gap:6px; padding:6px 10px; border-radius:999px; font-size:.9rem;
+            border:1px solid var(--border); background:#fff2e3; color:#b45309 }
+    .form-card { border-radius:16px; border:1px solid var(--border); box-shadow:0 6px 18px rgba(0,0,0,.08); overflow:hidden }
+    .section-title { color:var(--title); font-weight:700; margin:0 0 8px 0; font-size:1.1rem }
+    .img-preview { width:220px; height:160px; object-fit:cover; border-radius:12px; border:1px solid var(--border); background:#fff; display:block }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <h1 class="h2 fw-semibold mb-0">Agregar Producto</h1>
+  </header>
+
+  <div class="container shell">
+    <!-- Migas y acciones -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <div class="d-flex align-items-center gap:2">
+        <a th:href="@{/productos}" class="btn btn-outline-secondary btn-sm">
+          <i class="bi bi-arrow-left"></i> Volver al listado
+        </a>
+        <span class="chip"><i class="bi bi-plus-circle"></i> Nuevo ítem del menú</span>
+      </div>
+    </div>
+
+    <!-- FORMULARIO -->
+    <div class="card form-card">
+      <div class="card-body p-4">
+        <h2 class="section-title">Datos del producto</h2>
+
+        <form th:action="@{/productos/guardar}" th:object="${producto}" method="post" enctype="multipart/form-data" class="row g-3">
+          <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+
+          <!-- Resumen de errores -->
+          <div class="col-12">
+            <div class="alert alert-danger" th:if="${#fields.hasErrors('*')}" role="alert">
+              <div class="fw-semibold mb-1">Por favor corrige los siguientes campos:</div>
+              <ul class="mb-0 ps-3">
+                <li th:each="err : ${#fields.errors('*')}" th:text="${err}">Error</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Nombre -->
+          <div class="col-12 col-md-6">
+            <label class="form-label">Nombre</label>
+            <input class="form-control" th:field="*{nombre}" placeholder="Ej. Agua de horchata" required>
+            <div class="text-danger" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></div>
+          </div>
+
+          <!-- Precio -->
+          <div class="col-6 col-md-3">
+            <label class="form-label">Precio (MXN)</label>
+            <input class="form-control" th:field="*{precio}" type="number" step="0.01" min="0" placeholder="0.00" required>
+            <div class="text-danger" th:if="${#fields.hasErrors('precio')}" th:errors="*{precio}"></div>
+          </div>
+
+          <!-- Tipo -->
+          <div class="col-6 col-md-3">
+            <label class="form-label">Tipo</label>
+            <select class="form-select" th:field="*{tipo}" required>
+              <option value="" disabled selected>Selecciona…</option>
+              <option value="1">Bebida</option>
+              <option value="2">Comida</option>
+              <option value="3">Postre</option>
+              <option value="4">Otro</option>
+            </select>
+            <div class="text-danger" th:if="${#fields.hasErrors('tipo')}" th:errors="*{tipo}"></div>
+          </div>
+
+          <!-- Descripción -->
+          <div class="col-12">
+            <label class="form-label">Descripción</label>
+            <textarea class="form-control" th:field="*{descripcion}" rows="3" placeholder="Breve descripción del producto..."></textarea>
+            <div class="text-danger" th:if="${#fields.hasErrors('descripcion')}" th:errors="*{descripcion}"></div>
+          </div>
+
+          <!-- Imagen -->
+          <div class="col-12 col-md-6">
+            <label class="form-label">Imagen</label>
+            <input class="form-control" type="file" name="archivoImagen" accept="image/*" id="archivoImagen">
+        
+            </div>
+            <!-- ⚠️ Eliminado el input que sobrescribía fotoProducto -->
+          </div>
+
+          <!-- Vista previa -->
+          <div class="col-12 col-md-6">
+            <label class="form-label">Vista previa</label>
+            <img id="previewImg" class="img-preview"
+                 th:src="@{/uploads/{file}(file=${#strings.isEmpty(producto.fotoProducto) ? 'foto.png' : producto.fotoProducto})}"
+                 alt="Vista previa">
+            <div class="small text-muted mt-2">La vista previa cambia al seleccionar un archivo.</div>
+          </div>
+
+          <div class="col-12 d-flex gap-2 mt-2">
+            <button type="submit" class="btn btn-primary">
+              <i class="bi bi-save"></i> Guardar
+            </button>
+            <a th:href="@{/productos}" class="btn btn-outline-secondary">
+              Cancelar
+            </a>
+          </div>
+        </form>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // Vista previa local del archivo seleccionado
+    const inputFile = document.getElementById('archivoImagen');
+    const preview = document.getElementById('previewImg');
+    if (inputFile && preview) {
+      inputFile.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (file) {
+          preview.src = URL.createObjectURL(file);
+        }
+      });
+    }
+  </script>
+</body>
+</html>
